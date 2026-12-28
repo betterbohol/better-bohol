@@ -25,7 +25,7 @@ export const menu = [
   { to: '/news', label: 'News' },
 ]
 
-export const headerButton = { to: '/contact', label: 'Contact' }
+export const headerButton = { to: '/login', label: 'Login' }
 
 const repository = 'https://github.com/betterbohol/better-bohol'
 
@@ -33,7 +33,7 @@ const repository = 'https://github.com/betterbohol/better-bohol'
 export const footerLinks = [
   {
     title: 'Explore',
-    links: [...menu.map(({ to, label }) => ({ to, label })), headerButton],
+    links: [...menu.map(({ to, label }) => ({ to, label })), { to: '/contact', label: 'Contact' }],
   },
   {
     title: 'Get involved',
