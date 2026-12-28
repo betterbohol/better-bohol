@@ -160,6 +160,8 @@ To connect an address such as `getafe.betterbohol.org`, follow the [subdomain se
 
 ## Security
 
+To report a security problem, follow the [security policy](SECURITY.md). Please do not open a public issue.
+
 Before adding any admin or data-management features, make sure to:
 
 - Require secure sign-in and limit admin actions to authorized users.
