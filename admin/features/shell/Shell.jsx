@@ -1,6 +1,6 @@
 // Sidebar, header and the space the screens sit in.
 import {
-  ChevronDown, ChevronLeft, Globe, Keyboard, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Plus, Rows3, Search, WifiOff, X,
+  ChevronDown, Keyboard, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Rows3, Search, WifiOff, X,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
@@ -26,8 +26,7 @@ function Shortcuts({ close }) {
 
 export default function Shell() {
   const shell = useShell()
-  const { rail, trail, user } = shell
-  const parent = trail.at(-2)
+  const { rail, user } = shell
 
   return (
     <div className="shell" data-rail={rail || undefined} data-compact={shell.compact || undefined}>
@@ -37,14 +36,6 @@ export default function Shell() {
         <button ref={shell.menu} type="button" className="icon-btn menu-toggle" aria-label={shell.open ? 'Close menu' : 'Open menu'} aria-expanded={shell.open} aria-controls="admin-menu" onClick={shell.toggle}>
           {shell.open ? <X size={20} aria-hidden="true" /> : <MenuIcon size={20} aria-hidden="true" />}
         </button>
-        {parent && <Link className="up" to={parent.to}><ChevronLeft size={16} aria-hidden="true" />{parent.label}</Link>}
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <ol>
-            {trail.map((crumb, index) => (
-              <li key={index}>{crumb.to ? <Link to={crumb.to}>{crumb.label}</Link> : <span aria-current="page" title={crumb.label}>{crumb.label}</span>}</li>
-            ))}
-          </ol>
-        </nav>
         <button type="button" className="search-trigger" aria-keyshortcuts="Control+K Meta+K" onClick={() => shell.setSearching(true)}>
           <Search size={16} aria-hidden="true" /><span>Search<span className="visually-hidden"> content, reports, people</span></span><kbd aria-hidden="true">Ctrl K</kbd>
         </button>
@@ -74,16 +65,12 @@ export default function Shell() {
       </header>
 
       <aside id="admin-menu" className={`side ${shell.open ? 'open' : ''}`}>
-        <Link className="brand" to="/admin" onClick={shell.close}><img src={logo} alt="Better Bohol admin" /></Link>
-        {shell.create.length > 0 && (
-          <Menu
-            label="Create new"
-            align="start"
-            className="create"
-            trigger={<><Plus size={18} aria-hidden="true" /><span className="label">Create new</span><ChevronDown className="label" size={14} aria-hidden="true" /></>}
-            groups={[shell.create]}
-          />
-        )}
+        <div className="side-head">
+          <Link className="brand" to="/admin" onClick={shell.close}><img src={logo} alt="Better Bohol admin" /></Link>
+          <button type="button" className="collapse" aria-pressed={rail} title={rail ? 'Expand menu' : 'Collapse menu'} aria-label="Icons only" onClick={shell.toggleRail}>
+            {rail ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          </button>
+        </div>
         <nav aria-label="Admin">
           {shell.nav.map(group => (
             <details key={group.label} open={rail || !shell.closed.includes(group.label)} onToggle={event => !rail && shell.toggleGroup(group.label, event.currentTarget.open)}>
@@ -102,12 +89,6 @@ export default function Shell() {
             </details>
           ))}
         </nav>
-        <div className="side-foot">
-          <NavLink to="/admin/site" title={rail ? 'Public site preview' : undefined} onClick={shell.close}><Globe size={18} aria-hidden="true" /><span className="label">Public site</span></NavLink>
-          <button type="button" className="collapse" aria-pressed={rail} title={rail ? 'Expand menu' : 'Collapse menu'} aria-label="Icons only" onClick={shell.toggleRail}>
-            {rail ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
-          </button>
-        </div>
       </aside>
       {shell.open && <button type="button" className="scrim" aria-label="Close menu" onClick={shell.close} />}
 

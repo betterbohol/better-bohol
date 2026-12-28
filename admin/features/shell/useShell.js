@@ -4,7 +4,7 @@ import { getDb, isSimulatingOffline, setOffline } from '../../core/db.js'
 import { describeUser } from '../../core/permissions.js'
 import * as auth from '../../core/services/authService.js'
 import { useDb, useSession } from '../../shared/hooks.js'
-import { breadcrumbs, createActions, navigation } from './nav.js'
+import { createActions, navigation } from './nav.js'
 
 // Layout choices are kept on this device.
 function useStored(key, initial) {
@@ -79,7 +79,6 @@ export function useShell() {
     user, role: describeUser(user), main, menu, open, searching, setSearching, helping, setHelping, rail, compact, closed,
     nav: navigation(user, db),
     create: createActions(user, db),
-    trail: breadcrumbs(pathname, db),
     accounts: db.users.filter(item => item.status === 'active').map(item => ({ id: item.id, label: `${describeUser(item)} (${item.name.split(' ')[0]})` })),
     offline: isSimulatingOffline(),
     toggle: () => setOpen(current => !current),

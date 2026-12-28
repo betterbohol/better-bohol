@@ -19,7 +19,7 @@ Shared styles are in `admin/admin.css` and shared components in `admin/shared/`.
 | Part | Default |
 | --- | --- |
 | Sidebar | 240px wide, or 64px with icons only. Grouped links, with a count where work is waiting |
-| Top bar | 60px high and always visible. Breadcrumbs, search and account menu |
+| Top bar | 60px high and always visible. Search and account menu |
 | Content | Up to 1440px wide, with 24px of space around it |
 | Two columns | Main content, then a 320px side column for status and details |
 

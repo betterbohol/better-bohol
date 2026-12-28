@@ -1,9 +1,10 @@
 // Home: work that needs this person first, then the numbers, then what happened.
-import { ClipboardCheck, FilePen, Globe, MessageSquareWarning, Plug, Plus, RefreshCw } from 'lucide-react'
+import { ChevronDown, ClipboardCheck, FilePen, Globe, MessageSquareWarning, Plug, Plus, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { TYPES } from '../../core/contentTypes.js'
 import { can } from '../../core/permissions.js'
 import { dueLabel, recordPath } from '../../core/selectors.js'
+import Menu from '../../shared/Menu.jsx'
 import { Badge, date, dateTime, PageHeader } from '../../shared/ui.jsx'
 import { Health } from '../manage/Analytics.jsx'
 import { useDashboard } from './useDashboard.js'
@@ -39,7 +40,12 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title={`${home.greeting}, ${user.name.split(' ')[0]}`} text={home.today}>
-        {edits && <Link className="btn primary" to="/admin/news/new"><Plus size={18} aria-hidden="true" />New article</Link>}
+        <Menu
+          label="Create new"
+          className="btn primary"
+          trigger={<><Plus size={18} aria-hidden="true" />Create new<ChevronDown size={14} aria-hidden="true" /></>}
+          groups={[create]}
+        />
       </PageHeader>
 
       <div className={`panels ${edits ? '' : 'single'}`}>
@@ -91,15 +97,6 @@ export default function Dashboard() {
           <Health rows={home.health} />
         </Panel>
       </div>
-
-      {create.length > 0 && (
-        <section aria-labelledby="quick-create">
-          <h2 id="quick-create">Quick create</h2>
-          <div className="actions">
-            {create.map(({ to, label, icon: Icon }) => <Link key={to} className="btn" to={to}><Icon size={18} aria-hidden="true" />{label}</Link>)}
-          </div>
-        </section>
-      )}
     </>
   )
 }

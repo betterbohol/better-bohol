@@ -1,4 +1,4 @@
-// Menu groups, icons and who sees them. The sidebar, breadcrumbs and Ctrl+K search all read this.
+// Menu groups, icons and who sees them. The sidebar and Ctrl+K search read this.
 import {
   Activity, Archive, CalendarDays, ChartColumn, ClipboardCheck, ClipboardList, FileText, House, Image, Landmark, ListChecks,
   MapPinned, MessageSquareWarning, Newspaper, Plug, Settings, Siren, Users,
@@ -43,17 +43,3 @@ export function navigation(user, db) {
 export const createActions = (user, db) => Object.entries(TYPES)
   .filter(([type]) => db.settings.modules[type] && can(user, type === 'alerts' ? 'alert.manage' : 'content.create'))
   .map(([type, info]) => ({ to: `/admin/${type}/new`, label: info.newLabel, icon: typeIcons[type] }))
-
-const leaves = { new: 'New', review: 'Review', history: 'Version history', search: 'Search details' }
-
-// Home / News / Title / Review
-export function breadcrumbs(pathname, db) {
-  const [, , section, id, leaf] = pathname.replace(/\/$/, '').split('/')
-  if (!section) return [{ label: 'Home' }]
-  const other = { search: 'Search', site: 'Public site preview', content: 'All content', review: 'Review queue', archive: 'Archive', reports: 'Reports', applications: 'Applications', media: 'Media', connections: 'Connections', portals: 'Town portals', analytics: 'Analytics', users: 'Users and roles', activity: 'Activity log', settings: 'Settings' }
-  const trail = [{ label: 'Home', to: '/admin' }, { label: TYPES[section]?.label || other[section] || 'Page not found', to: `/admin/${section}` }]
-  if (id) trail.push({ label: leaves[id] || db.records.find(record => record.id === id)?.data.title || id, to: `/admin/${section}/${id}` })
-  if (leaf) trail.push({ label: leaves[leaf] || leaf })
-  delete trail.at(-1).to
-  return trail
-}
