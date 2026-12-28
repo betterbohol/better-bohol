@@ -8,8 +8,7 @@ import SignUpForm from '../components/SignUpForm.jsx'
 import { site } from '../site.js'
 
 export default function Login() {
-  // Clerk's Show renders nothing until Clerk loads, which leaves the page blank
-  // when the session is slow or the widgets fail. Every state gets an answer.
+  // Clerk loads in its own time; every state below gets an answer.
   const { isLoaded, isSignedIn } = useAuth()
   const [mode, setMode] = useState('sign-in')
   return (
@@ -19,19 +18,24 @@ export default function Login() {
         {/* Purely visual; the forms beside it carry the meaning. */}
         <div className="login-panel" aria-hidden="true">
           <img src={photo} alt="" width="1920" height="1279" />
+          <p className="login-panel-statement">{site.tagline}</p>
           <p className="login-panel-caption">{site.place}</p>
         </div>
         <div className="login-main">
-          <PageTitle>Login</PageTitle>
+          <PageTitle intro="Sign in or create a free account with just your email. No password — we send a code instead.">Login</PageTitle>
           {!isLoaded && <p className="notice" role="status">Checking your account…</p>}
           {isLoaded && !isSignedIn && (
             <>
-              <p className="notice">You are not signed in yet. Sign in or create a free account to connect to Better Bohol.</p>
               <div className="auth-switch" role="group" aria-label="Sign in or sign up">
                 <button type="button" aria-pressed={mode === 'sign-in'} onClick={() => setMode('sign-in')}>Sign in</button>
                 <button type="button" aria-pressed={mode === 'sign-up'} onClick={() => setMode('sign-up')}>Sign up</button>
               </div>
-              {mode === 'sign-in' ? <SignInForm /> : <SignUpForm />}
+              {/* Both forms stay mounted, so switching tabs keeps the step you
+                  were on, what you typed, and the resend timer running. */}
+              <div className="auth-forms">
+                <div hidden={mode !== 'sign-in'}><SignInForm /></div>
+                <div hidden={mode !== 'sign-up'}><SignUpForm /></div>
+              </div>
             </>
           )}
           {isLoaded && isSignedIn && (

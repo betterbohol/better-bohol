@@ -61,6 +61,9 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdown, setDropdown] = useState(null)
   const [scrolledDown, setScrolledDown] = useState(false)
+  // The login page carries its own call to action; the header button would
+  // only point at the page you are already on.
+  const onLoginPage = location.pathname === '/login'
 
   const close = () => { setMenuOpen(false); setDropdown(null) }
   useEffect(close, [location])
@@ -100,12 +103,14 @@ export default function Header() {
             ? <Dropdown key={item.to} item={item} open={dropdown === item.to} onToggle={open => setDropdown(open ? item.to : null)} />
             : <NavLink key={item.to} className="nav-item" to={item.to} end={item.to === '/'}>{item.label}</NavLink>)}
           {/* Small screens show the button here instead of in the bar. */}
-          <Show when="signed-out">
-            <Link className="nav-item nav-button" to={headerButton.to}>
-              {headerButton.label}
-              <ArrowRight size="1rem" aria-hidden="true" />
-            </Link>
-          </Show>
+          {!onLoginPage && (
+            <Show when="signed-out">
+              <Link className="nav-item nav-button" to={headerButton.to}>
+                {headerButton.label}
+                <ArrowRight size="1rem" aria-hidden="true" />
+              </Link>
+            </Show>
+          )}
         </nav>
         <div className="header-info">
           <Weather />
@@ -115,9 +120,11 @@ export default function Header() {
             <span className="header-account"><UserButton /></span>
           </Show>
         </div>
-        <Show when="signed-out">
-          <Link className="button" to={headerButton.to}>{headerButton.label}</Link>
-        </Show>
+        {!onLoginPage && (
+          <Show when="signed-out">
+            <Link className="button" to={headerButton.to}>{headerButton.label}</Link>
+          </Show>
+        )}
       </div>
     </header>
   )
