@@ -1,0 +1,33 @@
+.adm .diff > div { margin-bottom: 1rem; }
+.adm .diff dt { color: var(--muted); font-size: .9rem; font-weight: 700; }
+.adm .diff dd { margin: 0; overflow-wrap: anywhere; }
+.adm .diff ins { background: #e6f4ea; color: #1b6e3c; font-weight: 600; text-decoration: none; }
+.adm .diff del { background: #fdecea; color: #99200f; }
+.adm .phone-frame { max-width: 24rem; margin-inline: auto; }
+.adm .serp-title { margin: 0; color: var(--brand); font-size: 1.15rem; font-weight: 600; }
+.adm .long-link { overflow-wrap: anywhere; }
+
+/* The editor's header stays in reach while the form scrolls. */
+.adm .editor-head { position: sticky; top: 3.75rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 -1.5rem 1.25rem; padding: .6rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.adm .editor-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
+.adm .editor-title { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .75rem; }
+.adm .editor-title h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
+.adm .editor-title .badge { margin: 0; }
+.adm .save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.adm .save-state { color: var(--muted); font-size: .9rem; }
+.adm .save-state.unsaved { color: #6b4100; font-weight: 600; }
+.adm .more { padding-inline: .7rem; }
+
+@media (max-width: 60rem) {
+  .adm .editor-head { position: static; margin-inline: 0; padding: 0; border: 0; }
+  .adm .save-bar { position: fixed; inset: auto 0 0; z-index: 25; flex-wrap: nowrap; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)); overflow-x: auto; border-top: 1px solid var(--line); background: #fff; }
+  .adm .save-bar .btn { flex: 1 0 auto; padding-inline: .7rem; }
+  .adm .save-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adm .editor { padding-bottom: 3rem; }
+  .adm .shell:has(.save-bar) ~ .toasts, .adm.toasts { bottom: 4.5rem; }
+}
+.adm .picture-field { margin-bottom: 1rem; }
+.adm .picture-field .field { margin-bottom: .35rem; }
+
+@media (min-width: 75.01rem) { .adm .split.previewing { grid-template-columns: minmax(0, 1fr) 24rem; } }
+@media (max-width: 75rem) { .adm .split.previewing aside { order: -1; } }

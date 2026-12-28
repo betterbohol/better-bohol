@@ -1,0 +1,5 @@
+.adm .login { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 26rem)); justify-content: center; align-items: start; gap: 1.25rem; width: 100%; min-height: 100vh; padding: clamp(1rem, 4vw, 3rem) 1rem; }
+.adm .login h1 { margin: 1rem 0 .5rem; }
+.adm .login .wide { width: 100%; margin-top: .5rem; }
+.adm .password { display: flex; gap: .5rem; }
+.adm .password input { flex: 1; min-width: 0; }
