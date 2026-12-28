@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "https://api.betterbohol.org/api/$1" },
     { "source": "/news", "destination": "/index.html" },
     { "source": "/news/:slug", "destination": "/index.html" },
     { "source": "/services", "destination": "/index.html" },

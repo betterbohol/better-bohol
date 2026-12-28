@@ -8,7 +8,7 @@ export const site = {
   place: 'Bohol, Philippines',
   email: '', // shown on the Contact page and in the footer once filled in
   phone: '', // shown in the footer once filled in
-  weatherPlace: 'Tagbilaran, Bohol', // the location is set in server/weatherRoutes.js
+  weatherPlace: 'Tagbilaran, Bohol', // the location is set in the backend, in server/weatherRoutes.js
 }
 
 // An item with children opens a dropdown.

@@ -93,7 +93,7 @@ Use a TTL of `60` during setup so that mistakes clear quickly. You can raise it 
 
 **Best for:** municipal teams that want a portal without managing code or hosting.
 
-> **Warning:** This scenario describes a planned feature. Today the Better Bohol website is a single React and Vite site with an Express API. It has no portals, sign-in, or claim page, and `*.betterbohol.org` is not connected to it. The steps below are the design to build.
+> **Warning:** This scenario describes a planned feature. Today the Better Bohol website is a single React and Vite site, with its Express API in a [separate repository](https://github.com/betterbohol/better-bohol-backend). It has no portals, sign-in, or claim page, and `*.betterbohol.org` is not connected to it. The steps below are the design to build.
 
 ### How it works
 

@@ -6,7 +6,7 @@
 
 Better Bohol is an independent civic technology project for the Province of Bohol, Philippines. It aims to make public information and services easier to find, support transparency, and give citizens more ways to take part.
 
-[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Database](#database) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
+[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
 
 > [!NOTE]
 > The project is in early development. The Services page still shows sample entries, and there is no admin interface yet.
@@ -33,10 +33,10 @@ See [ROADMAP.md](ROADMAP.md) for the full rationale, vision, mission, objectives
 | [Lucide](https://lucide.dev) | Icons |
 | [Fontsource](https://fontsource.org) | Fonts: Inter for text, Plus Jakarta Sans for headings |
 | [Vite](https://vite.dev) | Development server and build |
-| [Express](https://expressjs.com) | Backend API |
-| [PostgreSQL](https://www.postgresql.org) | Database |
 | [Node.js 24](https://nodejs.org) | JavaScript runtime |
 | [Vercel](https://vercel.com) | Hosting |
+
+The API uses Express and PostgreSQL. See [Backend](#backend).
 
 ## Getting started
 
@@ -49,7 +49,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The site runs without a database, but news is unavailable until you [set one up](#database).
+Open <http://localhost:3000>. The site opens without the API, but news and weather are unavailable until you [run the backend](#backend).
 
 ### Commands
 
@@ -57,61 +57,27 @@ Open <http://localhost:3000>. The site runs without a database, but news is unav
 | --- | --- |
 | `npm run dev` | Start the development server |
 | `npm run build` | Build the site for production |
-| `npm start` | Run the built site |
+| `npm run preview` | Run the built site on your computer |
 | `npm run lint` | Check the code for problems |
-| `npm run db:migrate` | Apply pending database migrations |
 
-## Database
+## Backend
 
-1. Copy the example environment file:
+This repository is the website. The API and database are in [better-bohol-backend](https://github.com/betterbohol/better-bohol-backend), including how to publish news.
 
-   ```bash
-   cp .env.example .env
-   ```
+The site always asks for data at `/api` on its own address, and that request is passed on to the backend:
 
-2. Fill in `.env`:
+| Where | Passed on to | Set in |
+| --- | --- | --- |
+| Your computer | `http://localhost:4000` | `API_URL` in `.env`, if you need another address |
+| Vercel | `https://api.betterbohol.org` | `rewrites` in `vercel.json` |
 
-   | Variable | Required | Description |
-   | --- | --- | --- |
-   | `DATABASE_URL` | For news | PostgreSQL connection string |
-   | `DATABASE_SSL_CA` | Some providers | Certificate for providers that use their own certificate authority, such as Supabase. Paste it on one line, with `\n` between its lines. |
-   | `PORT` | No | Server port. Defaults to `3000`. |
-
-3. Create the tables:
-
-   ```bash
-   npm run db:migrate
-   ```
-
-> [!WARNING]
-> Never commit `.env`. It holds your database credentials.
-
-### Changing the database
-
-Add a new numbered file to `database/migrations/`, such as `002_events.sql`, then run `npm run db:migrate`. Never edit a migration that has already been applied; add a new one instead.
-
-### Publishing news
-
-Articles are added directly to the `news` table:
-
-```sql
-INSERT INTO news (slug, title, summary, body, published_at)
-VALUES ('my-first-article', 'My first article', 'A short summary.', 'The full text.', now());
-```
-
-An article is public once its `published_at` time has passed. Leave it empty to keep a draft, or set a future time to schedule it.
+To run both, start the backend with `npm run dev` in its folder, then start the site here in a second terminal.
 
 ## Project structure
 
 ```text
-├── api/index.js          API entry point on Vercel
-├── database/migrations/  Database changes, applied in order
-├── server/
-│   ├── app.js            Express app and API routes
-│   ├── database.js       Database connection
-│   ├── migrate.js        Migration runner
-│   ├── newsRoutes.js     News API
-│   └── weatherRoutes.js  Weather for the header, from Open-Meteo
+├── docs/                 Guides
+├── public/               Icons
 ├── src/
 │   ├── components/       Shared interface components
 │   ├── data/errors.js    Error page messages
@@ -119,8 +85,10 @@ An article is public once its `published_at` time has passed. Leave it empty to 
 │   ├── pages/            One component per page
 │   ├── App.jsx           Page routes
 │   ├── index.css         Global styles
-│   └── site.js           Site name, contact details, menu, and footer links
-└── server.js             Local and production server
+│   ├── site.js           Site name, contact details, menu, and footer links
+│   └── useApi.js         Loads data from the API
+├── vercel.json           Page addresses and the address of the API
+└── vite.config.js        Development server and build
 ```
 
 ### Adding a page
@@ -134,25 +102,17 @@ An article is public once its `published_at` time has passed. Leave it empty to 
 
 Messages for 400, 401, 403, 404, 408, 410, 429, 500, 502, 503, 504 and lost connections are in `src/data/errors.js`. Show one with `<ErrorPage code={503} />`. A page that crashes shows the 500 message.
 
-The API answers with:
-
-| Code | Meaning |
-| --- | --- |
-| 400 | The address is not valid |
-| 404 | The item or API address does not exist |
-| 500 | Unexpected problem in the server |
-| 502 | The weather service failed |
-| 503 | The database is not set up or cannot be reached |
-| 504 | The weather service took too long |
+The codes the API can answer with are listed in the [backend README](https://github.com/betterbohol/better-bohol-backend#api).
 
 ## Deployment
 
 The repository is already configured for [Vercel](https://vercel.com):
 
-1. Import the repository into your Vercel account.
-2. Set `DATABASE_URL`, using your provider's pooled connection string if it has one, and `DATABASE_SSL_CA` if needed.
-3. Apply the migrations to the production database with `npm run db:migrate`. Vercel does not run them for you.
-4. Deploy.
+1. Deploy the [backend](https://github.com/betterbohol/better-bohol-backend#deployment) first, as its own Vercel project at `api.betterbohol.org`.
+2. Import this repository into your Vercel account.
+3. Deploy. The site needs no environment variables.
+
+To use another address for the API, change it in `vercel.json`.
 
 ### Subdomains
 
