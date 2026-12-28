@@ -339,3 +339,16 @@ html:has(.updates-popup[open]) { overflow: hidden; }
 .skip-link { position: absolute; z-index: 20; left: 1rem; top: -4rem; padding: .6rem 1rem; background: #fff; }
 .skip-link:focus { top: 1rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.service-filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.service-filters label { display: grid; gap: .35rem; flex: 1 1 13rem; min-width: 0; font-weight: 700; }
+.service-filters label:first-child { flex-grow: 2; }
+.service-filters :is(input, select, button) { min-width: 0; min-height: 3rem; padding: .6rem .85rem; border: 1px solid #aebfd0; border-radius: .4rem; background: white; color: var(--text); font: inherit; font-weight: 400; }
+.service-filters button { background: var(--brand-dark); color: white; font-weight: 700; cursor: pointer; }
+.service-list { align-items: start; }
+.service-list li:target { border-color: var(--brand); outline: 2px solid var(--brand); }
+.service-list h3 { margin: .35rem 0; }
+.service-list details { margin-top: 1rem; border-top: 1px solid var(--line); }
+.service-list summary { padding-top: .85rem; cursor: pointer; color: var(--brand-dark); font-weight: 700; }
+.service-list dt { margin-top: .65rem; font-weight: 700; }
+.service-list dd { margin: 0; color: var(--muted); }

@@ -9,7 +9,7 @@ Better Bohol is an independent civic technology project for the Province of Boho
 [Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
 
 > [!NOTE]
-> The project is in early development. The Services page still shows sample entries, and there is no admin interface yet.
+> The project is in early development. The Services page covers selected Provincial Capitol services.
 
 ## Goals
 

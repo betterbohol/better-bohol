@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Hero from '../components/Hero.jsx'
 import NewsList from '../components/NewsList.jsx'
 import ServiceList from '../components/ServiceList.jsx'
@@ -14,7 +15,8 @@ export default function Home() {
       </section>
       <section className="container">
         <h2>Services</h2>
-        <ServiceList />
+        <ServiceList preview />
+        <p><Link to="/services">Browse all services</Link></p>
       </section>
     </>
   )
