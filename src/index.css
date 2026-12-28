@@ -165,10 +165,32 @@ main:has(> .hero) { width: 100%; padding-top: 0; }
 .error-page { padding-block: clamp(1rem, 6vw, 4rem); text-align: center; }
 .error-page h1, .error-page .intro { margin-inline: auto; }
 .error-code { display: inline-block; margin-bottom: 1rem; padding: .25rem .75rem; border-radius: 2rem; background: var(--accent); color: var(--brand-dark); font-weight: 700; }
-/* The login page is one calm column: heading, a word of guidance, and the form. */
-.login-page { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; max-width: 26rem; margin-inline: auto; text-align: center; }
-.login-page > * { width: 100%; margin: 0; }
-.login-form, .login-account { display: flex; justify-content: center; }
+/* The auth half is one calm column: heading, a word of guidance, and the form. */
+.login-main { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; max-width: 26rem; margin-inline: auto; text-align: center; }
+.login-main > * { width: 100%; margin: 0; }
+.login-account { display: flex; justify-content: center; }
+.login-panel { display: none; }
+/* On desktop the page splits in half: the picture fills one half edge to edge,
+   the forms fill the other. No padding, no rounded corners. */
+@media (min-width: 70rem) {
+  .login-page { display: grid; grid-template-columns: 1fr 1fr; gap: 0; align-items: stretch; }
+  .login-panel { display: block; position: relative; min-height: 30rem; overflow: hidden; }
+  .login-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .login-panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--brand-dark) 65%, transparent), transparent 45%); }
+  .login-panel-caption { position: absolute; z-index: 1; bottom: 1.25rem; left: 1.5rem; margin: 0; color: #fff; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+}
+/* Our own sign-in and sign-up forms, in the site's voice. */
+.auth-switch { display: flex; gap: .25rem; padding: .3rem; border-radius: .6rem; background: var(--surface); }
+.auth-switch button { flex: 1; padding: .6rem .5rem; border: 0; border-radius: .4rem; background: none; color: var(--muted); font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.auth-switch button[aria-pressed='true'] { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 3px rgb(7 26 51 / .14); }
+.auth-form { display: grid; gap: .8rem; text-align: left; }
+.auth-form label { font-size: .8rem; font-weight: 600; color: var(--text); }
+.auth-form input { width: 100%; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; color: var(--text); font-family: inherit; font-size: .95rem; }
+.auth-form .button { padding-inline: 1rem; }
+.auth-form button:disabled { opacity: .6; cursor: default; }
+.auth-sent { font-size: .88rem; color: var(--muted); }
+.auth-quiet { display: flex; gap: 1rem; }
+.auth-quiet button { border: 0; background: none; padding: 0; color: var(--brand); font-family: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
 .article-body { max-width: 42rem; margin-block: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
 .sitemap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2rem; margin-top: 1.5rem; }
