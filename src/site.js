@@ -1,5 +1,7 @@
-import { boholPages } from './data/bohol.js'
-import { services } from './data/services.js'
+import { boholGroups, boholPages } from './data/bohol.js'
+import { serviceGroups } from './data/services.js'
+import { transparencyGroups } from './data/transparency.js'
+import { travelGroups } from './data/travel.js'
 
 // The site's name, text and menu live here so they are changed in one place.
 export const site = {
@@ -12,19 +14,19 @@ export const site = {
   weatherPlace: 'Tagbilaran, Bohol', // the location is set in the backend, in server/weatherRoutes.js
 }
 
-// An item with children opens a dropdown. A simple one is a plain list. The other kind has
-// icons, and ends with a link to the item's own page.
+// Links each topic to its own page, or to its place on the page at "path".
+const linkTopics = (path, groups) => groups.map(group => ({
+  title: group.title,
+  items: group.items.map(item => ({ ...item, to: item.to ?? `${path}#${item.id}` })),
+}))
+
+// An item with groups opens a dropdown with one column for each group.
 export const menu = [
   { to: '/', label: 'Home' },
-  { to: '/bohol', label: 'Bohol', simple: true, children: boholPages },
-  {
-    to: '/services',
-    label: 'Services',
-    viewAll: 'View all services',
-    children: services.map(service => ({ to: `/services#${service.id}`, label: service.name, text: service.summary })),
-  },
-  { to: '/travel', label: 'Travel' },
-  { to: '/transparency', label: 'Transparency' },
+  { to: '/bohol', label: 'Bohol', groups: boholGroups },
+  { to: '/services', label: 'Services', viewAll: 'View all services', groups: linkTopics('/services', serviceGroups) },
+  { to: '/travel', label: 'Travel', viewAll: 'View all travel information', groups: linkTopics('/travel', travelGroups) },
+  { to: '/transparency', label: 'Transparency', viewAll: 'View all transparency links', groups: linkTopics('/transparency', transparencyGroups) },
   { to: '/news', label: 'News' },
 ]
 
@@ -83,10 +85,14 @@ export const legalLinks = [
 export const sitemap = [
   {
     title: 'Main pages',
-    links: [...menu.filter(item => !item.simple).map(({ to, label }) => ({ to, label })), { to: '/about', label: 'About us' }, { to: '/contact', label: 'Contact' }, { to: '/sitemap', label: 'Sitemap' }],
+    links: [...menu.filter(item => item.to !== '/bohol').map(({ to, label }) => ({ to, label })), { to: '/about', label: 'About us' }, { to: '/contact', label: 'Contact' }, { to: '/sitemap', label: 'Sitemap' }],
   },
   { title: 'Bohol', links: boholPages },
-  { title: 'Services', links: services.map(service => ({ to: `/services#${service.id}`, label: service.name })) },
+  // Topics with a page of their own are already listed under that page.
+  ...[['Services', '/services', serviceGroups], ['Travel', '/travel', travelGroups], ['Transparency', '/transparency', transparencyGroups]].map(([title, path, groups]) => ({
+    title,
+    links: linkTopics(path, groups).flatMap(group => group.items).filter(item => item.to.startsWith(`${path}#`)),
+  })),
   { title: 'Legal', links: legalLinks },
 ]
 

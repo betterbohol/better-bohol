@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 // "Bohol's Chocolate Hills" by Rogel Tura, CC0, from Wikimedia Commons.
 import photo from '../assets/chocolate-hills-1920.webp'
 import smallPhoto from '../assets/chocolate-hills-960.webp'
-import { services } from '../data/services.js'
+import { serviceGroups } from '../data/services.js'
 import { reportProblem, site } from '../site.js'
 import SearchForm from './SearchForm.jsx'
 
@@ -30,7 +30,7 @@ export default function Hero() {
         <nav className="hero-links" aria-label="Quick links">
           <span>Quick links:</span>
           <ul>
-            {services.slice(0, 3).map(service => <li key={service.id}><Link to={`/services#${service.id}`}>{service.name}</Link></li>)}
+            {serviceGroups[0].items.slice(0, 3).map(service => <li key={service.id}><Link to={`/services#${service.id}`}>{service.label}</Link></li>)}
           </ul>
         </nav>
         <div className="hero-buttons">

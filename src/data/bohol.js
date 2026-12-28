@@ -1,16 +1,34 @@
-// The pages in the Bohol menu, in order. The menu, sitemap and search use this list.
+import { Banknote, BookOpen, Building2, CalendarDays, CloudSun, Info, Map, Music, Siren } from 'lucide-react'
+
+// The pages in the Bohol menu. The sitemap and search use this list too.
 // Each one also needs a route in src/App.jsx and its address in vercel.json.
-export const boholPages = [
-  { to: '/bohol', label: 'About Bohol', text: 'The province at a glance.' },
-  { to: '/bohol/history', label: 'History', text: 'From the blood compact to the first geopark.' },
-  { to: '/bohol/culture', label: 'Culture', text: 'Language, festivals, food, music and craft.' },
-  { to: '/bohol/municipalities', label: 'Municipalities', text: '47 towns and one city in three districts.' },
-  { to: '/bohol/map', label: 'Map', text: 'Interactive map of the province.' },
-  { to: '/bohol/hotlines', label: 'Hotlines', text: 'Emergency numbers to keep close.' },
-  { to: '/bohol/holidays', label: 'Holidays', text: 'National holidays and Bohol’s own.' },
-  { to: '/bohol/forex', label: 'Forex', text: 'Where to find official peso exchange rates.' },
-  { to: '/bohol/weather', label: 'Weather', text: 'Current conditions in Tagbilaran.' },
+export const boholGroups = [
+  {
+    title: 'The province',
+    items: [
+      { to: '/bohol', icon: Info, label: 'About Bohol', text: 'The province at a glance.' },
+      { to: '/bohol/history', icon: BookOpen, label: 'History', text: 'From the blood compact to the first geopark.' },
+      { to: '/bohol/culture', icon: Music, label: 'Culture', text: 'Language, festivals, food, music and craft.' },
+    ],
+  },
+  {
+    title: 'Places & weather',
+    items: [
+      { to: '/bohol/municipalities', icon: Building2, label: 'Municipalities', text: '47 towns and one city in three districts.' },
+      { to: '/bohol/map', icon: Map, label: 'Map', text: 'Interactive map of the province.' },
+      { to: '/bohol/weather', icon: CloudSun, label: 'Weather', text: 'Current conditions in Tagbilaran.' },
+    ],
+  },
+  {
+    title: 'Everyday information',
+    items: [
+      { to: '/bohol/hotlines', icon: Siren, label: 'Hotlines', text: 'Emergency numbers to keep close.' },
+      { to: '/bohol/holidays', icon: CalendarDays, label: 'Holidays', text: 'National holidays and Bohol’s own.' },
+      { to: '/bohol/forex', icon: Banknote, label: 'Forex', text: 'Where to find official peso exchange rates.' },
+    ],
+  },
 ]
+export const boholPages = boholGroups.flatMap(group => group.items)
 
 // Places: Philippine Statistics Authority. Population: 2024 census.
 export const facts = [

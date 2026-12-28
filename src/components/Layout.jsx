@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import ErrorBoundary from './ErrorBoundary.jsx'
 import Footer from './Footer.jsx'
 import Header from './Header.jsx'
+import TranslationNote from './TranslationNote.jsx'
 import UpdatesPopup from './UpdatesPopup.jsx'
 
 export default function Layout() {
@@ -24,6 +25,7 @@ export default function Layout() {
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
       <Header />
+      <TranslationNote />
       <main ref={main} id="main" className="container" tabIndex={-1}>
         <ErrorBoundary key={key}>
           <Outlet />
