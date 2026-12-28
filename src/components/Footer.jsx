@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import logo from '../assets/logo.webp'
+import logo from '../assets/logo-light.webp'
 import { footerLinks, site, socialLinks } from '../site.js'
 import SocialIcon from './SocialIcon.jsx'
 
@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="footer-columns">
           <div className="footer-about">
             <Link className="footer-brand" to="/">
-              <img src={logo} alt={site.name} width="1200" height="199" />
+              <img src={logo} alt={site.name} width="600" height="100" />
             </Link>
             <p>{site.about}</p>
             <ul className="footer-contact">

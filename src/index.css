@@ -102,9 +102,8 @@ time { color: var(--muted); font-size: .9rem; }
 .site-footer nav a { display: inline-block; padding-block: .3rem; }
 .footer-columns { display: grid; grid-template-columns: minmax(16rem, 1.6fr) repeat(4, 1fr); gap: 2.5rem 2rem; }
 .footer-about { max-width: 22rem; }
-/* The logo is dark blue, so it needs a white background here. */
-.footer-brand { display: inline-block; margin-bottom: 1.25rem; padding: .7rem 1rem; border-radius: .6rem; background: #fff; }
-.footer-brand img { display: block; width: 13rem; height: auto; }
+.footer-brand { display: inline-block; margin-bottom: 1rem; }
+.footer-brand img { display: block; width: 15rem; height: auto; }
 .site-footer .footer-contact { display: grid; gap: .3rem; margin-bottom: 1.5rem; }
 .footer-contact li { display: flex; align-items: center; gap: .6rem; overflow-wrap: anywhere; }
 .footer-contact svg { flex: none; color: #8fb8f0; }
