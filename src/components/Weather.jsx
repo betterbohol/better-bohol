@@ -27,7 +27,7 @@ export default function Weather() {
     <div className="weather">
       <span className="weather-place">{site.weatherPlace}</span>
       <span className="weather-now">
-        <Icon size={20} aria-hidden="true" />
+        <Icon size="1.25rem" aria-hidden="true" />
         {data.temperature}°C {label}
       </span>
     </div>

@@ -29,7 +29,7 @@ function Dropdown({ item, open, onToggle }) {
     >
       <button ref={button} type="button" className={active ? 'nav-item active' : 'nav-item'} aria-expanded={open} aria-controls={id} onClick={() => onToggle(!open)}>
         {item.label}
-        <ChevronDown size={18} aria-hidden="true" />
+        <ChevronDown size="1.125rem" aria-hidden="true" />
       </button>
       <ul id={id} hidden={!open}>
         {item.children.map(child => <li key={child.to}><Link to={child.to} onClick={() => onToggle(false)}>{child.label}</Link></li>)}
@@ -65,7 +65,7 @@ export default function Header() {
         </Link>
         <button ref={menuButton} type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(!menuOpen)}>
           Menu
-          <ChevronDown size={20} aria-hidden="true" />
+          <ChevronDown size="1.25rem" aria-hidden="true" />
         </button>
         <div id="site-menu" className={menuOpen ? 'site-menu open' : 'site-menu'}>
           <nav aria-label="Main">

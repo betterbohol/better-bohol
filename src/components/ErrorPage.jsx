@@ -15,7 +15,7 @@ export default function ErrorPage({ code }) {
         {retry && (
           <button type="button" className="button" onClick={() => window.location.reload()}>
             Try again
-            <ChevronRight size={18} aria-hidden="true" />
+            <ChevronRight size="1.125rem" aria-hidden="true" />
           </button>
         )}
         <ButtonLink to="/">Go to the homepage</ButtonLink>

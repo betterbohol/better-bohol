@@ -6,7 +6,7 @@ export default function ButtonLink({ to, children }) {
   return (
     <Link className="button" to={to}>
       {children}
-      <ChevronRight size={18} aria-hidden="true" />
+      <ChevronRight size="1.125rem" aria-hidden="true" />
     </Link>
   )
 }

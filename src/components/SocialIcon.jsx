@@ -8,5 +8,5 @@ const paths = {
 }
 
 export default function SocialIcon({ name }) {
-  return <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={paths[name]} /></svg>
+  return <svg viewBox="0 0 24 24" width="1rem" height="1rem" fill="currentColor" aria-hidden="true"><path d={paths[name]} /></svg>
 }

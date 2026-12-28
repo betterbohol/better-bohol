@@ -17,9 +17,9 @@ export default function Footer() {
             </Link>
             <p>{site.about}</p>
             <ul className="footer-contact">
-              <li><MapPin size={16} aria-hidden="true" />{site.place}</li>
-              {site.phone && <li><Phone size={16} aria-hidden="true" /><a href={`tel:${site.phone}`}>{site.phone}</a></li>}
-              {site.email && <li><Mail size={16} aria-hidden="true" /><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+              <li><MapPin size="1rem" aria-hidden="true" />{site.place}</li>
+              {site.phone && <li><Phone size="1rem" aria-hidden="true" /><a href={`tel:${site.phone}`}>{site.phone}</a></li>}
+              {site.email && <li><Mail size="1rem" aria-hidden="true" /><a href={`mailto:${site.email}`}>{site.email}</a></li>}
             </ul>
 
             <h2 id="updates-title">Want to hear what’s happening in Bohol?</h2>
