@@ -13,7 +13,11 @@ if (!publishableKey) throw new Error('Add VITE_CLERK_PUBLISHABLE_KEY to frontend
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ClerkProvider publishableKey={publishableKey}>
+    <ClerkProvider
+      publishableKey={publishableKey}
+      // Brand blue and the site's font replace Clerk's defaults on every component.
+      appearance={{ variables: { colorPrimary: '#003399', fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif" } }}
+    >
       <BrowserRouter>
         <App />
       </BrowserRouter>

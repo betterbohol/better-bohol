@@ -165,6 +165,10 @@ main:has(> .hero) { width: 100%; padding-top: 0; }
 .error-page { padding-block: clamp(1rem, 6vw, 4rem); text-align: center; }
 .error-page h1, .error-page .intro { margin-inline: auto; }
 .error-code { display: inline-block; margin-bottom: 1rem; padding: .25rem .75rem; border-radius: 2rem; background: var(--accent); color: var(--brand-dark); font-weight: 700; }
+/* The login page is one calm column: heading, a word of guidance, and the form. */
+.login-page { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; max-width: 26rem; margin-inline: auto; text-align: center; }
+.login-page > * { width: 100%; margin: 0; }
+.login-form, .login-account { display: flex; justify-content: center; }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
 .article-body { max-width: 42rem; margin-block: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
 .sitemap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2rem; margin-top: 1.5rem; }

@@ -8,20 +8,22 @@ export default function Login() {
   return (
     <>
       <meta name="robots" content="noindex" />
-      <PageTitle>Login</PageTitle>
-      {!isLoaded && <p className="notice" role="status">Checking your account…</p>}
-      {isLoaded && !isSignedIn && (
-        <>
-          <p className="notice">You are not signed in yet. Sign in or create a free account to connect to Better Bohol.</p>
-          <SignIn fallbackRedirectUrl="/" />
-        </>
-      )}
-      {isLoaded && isSignedIn && (
-        <>
-          <p className="notice">You are signed in.</p>
-          <UserButton />
-        </>
-      )}
+      <div className="login-page">
+        <PageTitle>Login</PageTitle>
+        {!isLoaded && <p className="notice" role="status">Checking your account…</p>}
+        {isLoaded && !isSignedIn && (
+          <>
+            <p className="notice">You are not signed in yet. Sign in or create a free account to connect to Better Bohol.</p>
+            <div className="login-form"><SignIn fallbackRedirectUrl="/" /></div>
+          </>
+        )}
+        {isLoaded && isSignedIn && (
+          <>
+            <p className="notice">You are signed in.</p>
+            <span className="login-account"><UserButton /></span>
+          </>
+        )}
+      </div>
     </>
   )
 }
