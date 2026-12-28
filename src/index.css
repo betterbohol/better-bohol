@@ -93,6 +93,7 @@ time { color: var(--muted); font-size: .9rem; }
 .article-body { max-width: 42rem; margin-block: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
 
 .site-footer { padding-block: 3rem 1.5rem; background: #061a33; color: #c9d5e8; font-size: .95rem; }
+@media (min-width: 80rem) { .site-footer .container { width: min(100% - 8rem, 80rem); } }
 .site-footer :focus-visible { outline-color: var(--accent); }
 .site-footer h2 { margin: 0 0 .75rem; color: #fff; font-size: 1rem; }
 .site-footer ul { margin: 0; padding: 0; list-style: none; }
@@ -100,7 +101,7 @@ time { color: var(--muted); font-size: .9rem; }
 .site-footer nav a, .footer-contact a { text-decoration: none; }
 .site-footer a:hover { color: #fff; text-decoration: underline; }
 .site-footer nav a { display: inline-block; padding-block: .3rem; }
-.footer-columns { display: grid; grid-template-columns: minmax(16rem, 1.6fr) repeat(4, 1fr); gap: 2.5rem 2rem; }
+.footer-columns { display: grid; grid-template-columns: minmax(18rem, 1.6fr) repeat(4, 1fr); gap: 2.5rem 2rem; }
 .footer-about { max-width: 22rem; }
 .footer-brand { display: inline-block; margin-bottom: 1rem; }
 .footer-brand img { display: block; width: 15rem; height: auto; }
