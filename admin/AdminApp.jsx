@@ -6,6 +6,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-r
 import { reload, runSchedules } from './core/db.js'
 import { can } from './core/permissions.js'
 import { TYPES } from './core/contentTypes.js'
+import Account from './features/account/Account.jsx'
 import Login from './features/auth/Login.jsx'
 import ContentList from './features/content/ContentList.jsx'
 import Editor from './features/content/Editor.jsx'
@@ -80,6 +81,7 @@ export default function AdminApp() {
             <Route index element={<Dashboard />} />
             <Route path="search" element={<SearchResults />} />
             <Route path="site" element={<SitePreview />} />
+            <Route path="account" element={<Account />} />
             {guard('content.view', <>
               <Route path="content" element={<AllContent />} />
               <Route path="review" element={<ReviewQueue />} />

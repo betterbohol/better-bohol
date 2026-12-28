@@ -1,6 +1,6 @@
 // Sidebar, header and the space the screens sit in.
 import {
-  ChevronDown, Keyboard, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Rows3, Search, WifiOff, X,
+  ChevronDown, Keyboard, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Rows3, Search, UserCog, WifiOff, X,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
@@ -54,6 +54,7 @@ export default function Shell() {
           trigger={<><span className="avatar" aria-hidden="true">{user.name.charAt(0)}</span><ChevronDown size={14} aria-hidden="true" /></>}
           heading={<><strong>{user.name}</strong><span className="help">{shell.role}</span><span className="help">{user.email}</span></>}
           groups={[
+            [{ label: 'User settings', icon: UserCog, to: '/admin/account' }],
             [
               { label: 'Compact lists', icon: Rows3, checked: shell.compact, onSelect: shell.toggleCompact },
               { label: 'Pretend to be offline', icon: WifiOff, checked: shell.offline, onSelect: shell.toggleOffline },

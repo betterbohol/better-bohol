@@ -4,7 +4,7 @@ import { beforeEach, test } from 'node:test'
 import { configure, getDb, memoryStorage } from '../core/db.js'
 import { DEMO_CODE, DEMO_PASSWORD } from '../core/seed.js'
 import { publicView } from '../core/workflow.js'
-import { currentUser, signIn, signOut, verifyCode, viewAs } from '../core/services/authService.js'
+import { currentUser, signIn, signOut, updateProfile, verifyCode, viewAs } from '../core/services/authService.js'
 import * as content from '../core/services/contentService.js'
 import * as requests from '../core/services/requestService.js'
 import * as site from '../core/services/siteService.js'
@@ -285,4 +285,18 @@ test('home numbers match the tasks and records', async () => {
   assert.equal(summaryFor(db, user, clock).review, db.records.filter(record => record.stage === 'in_review').length)
   assert.ok(tasksFor(db, user, clock).every(task => task.to.startsWith('/admin/')))
   assert.ok(healthFor(db, clock).every(row => row.part <= row.whole))
+})
+
+test('people can change their own name, and nothing else about their account', async () => {
+  const before = await login('maria')
+  const { role, email } = before
+  await updateProfile({ name: '  Maria Santos  ', role: 'superadmin', email: 'other@example.com' })
+  assert.equal(currentUser().name, 'Maria Santos')
+  assert.equal(currentUser().role, role)
+  assert.equal(currentUser().email, email)
+  assert.equal(getDb().activity[0].action, 'changed their name')
+  await assert.rejects(updateProfile({ name: '   ' }), error => Boolean(error.fields.name))
+  await assert.rejects(updateProfile({ name: 'x'.repeat(81) }), error => Boolean(error.fields.name))
+  await signOut()
+  await assert.rejects(updateProfile({ name: 'Nobody' }), { code: 'signed-out' })
 })

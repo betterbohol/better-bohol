@@ -1,0 +1,5 @@
+.adm .account-form { max-width: 28rem; }
+.adm .account-facts { margin: 0 0 .75rem; }
+.adm .account-facts div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding-block: .4rem; }
+.adm .account-facts dt { width: 7rem; font-weight: 600; }
+.adm .account-facts dd { margin: 0; overflow-wrap: anywhere; }
