@@ -48,7 +48,7 @@ export default function Header() {
   const close = () => { setMenuOpen(false); setDropdown(null) }
   useEffect(close, [location])
   useEffect(() => {
-    const closeOutside = event => { if (!header.current.contains(event.target)) setDropdown(null) }
+    const closeOutside = event => { if (!header.current.contains(event.target)) close() }
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [])
