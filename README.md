@@ -43,7 +43,7 @@ See [ROADMAP.md](ROADMAP.md) for the full rationale, vision, mission, objectives
 You need [Node.js 24](https://nodejs.org), npm, and Git.
 
 ```bash
-git clone https://github.com/renjiexpongcol/better-bohol.git
+git clone https://github.com/betterbohol/better-bohol.git
 cd better-bohol
 npm install
 npm run dev
@@ -172,7 +172,7 @@ Before adding any admin or data-management features, make sure to:
 
 ## Contributing
 
-Developers, designers, researchers, civic organizations, and anyone who cares about Bohol are welcome. To report a bug or suggest a feature, [open an issue](https://github.com/renjiexpongcol/better-bohol/issues/new/choose).
+Developers, designers, researchers, civic organizations, and anyone who cares about Bohol are welcome. To report a bug or suggest a feature, [open an issue](https://github.com/betterbohol/better-bohol/issues/new/choose).
 
 To contribute code:
 
@@ -193,4 +193,5 @@ Better Bohol is independently developed. You can support its development and run
 
 ## License
 
-No license has been published yet. Until one is added, please ask before reusing the code.
+- **Code:** [MIT License](LICENSE).
+- **Original content, publications and creative works:** [CC BY-NC-ND 4.0](LICENSE-CONTENT), unless stated otherwise.

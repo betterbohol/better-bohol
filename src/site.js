@@ -27,7 +27,7 @@ export const menu = [
 
 export const headerButton = { to: '/contact', label: 'Contact' }
 
-const repository = 'https://github.com/renjiexpongcol/better-bohol'
+const repository = 'https://github.com/betterbohol/better-bohol'
 
 // Use "to" for pages on this site and "url" for other websites.
 export const footerLinks = [
