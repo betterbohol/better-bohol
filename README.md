@@ -6,7 +6,7 @@
 
 Better Bohol is an independent civic technology project for the Province of Bohol, Philippines. It aims to make public information and services easier to find, support transparency, and give citizens more ways to take part.
 
-[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
+[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Sign-in](#sign-in) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
 
 > [!NOTE]
 > The project is in early development. The Services page still shows sample entries, and there is no admin interface yet.
@@ -30,6 +30,7 @@ See [ROADMAP.md](ROADMAP.md) for the full rationale, vision, mission, objectives
 | Technology | Purpose |
 | --- | --- |
 | [React](https://react.dev) and [React Router](https://reactrouter.com) | User interface and page routing |
+| [Clerk](https://clerk.com) | Sign-in: accounts and sessions |
 | [Lucide](https://lucide.dev) | Icons |
 | [Fontsource](https://fontsource.org) | Fonts: Inter for text, Plus Jakarta Sans for headings |
 | [Vite](https://vite.dev) | Development server and build |
@@ -46,10 +47,11 @@ You need [Node.js 24](https://nodejs.org), npm, and Git.
 git clone https://github.com/betterbohol/better-bohol.git
 cd better-bohol
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. The site opens without the API, but news and weather are unavailable until you [run the backend](#backend).
+Open <http://localhost:3000>. The site will not start until you paste your Clerk publishable key into `.env` (`VITE_CLERK_PUBLISHABLE_KEY`, see [Sign-in](#sign-in)). With the API not running, the site still opens, but news and weather are unavailable until you [run the backend](#backend).
 
 ### Commands
 
@@ -71,7 +73,19 @@ The site always asks for data at `/api` on its own address, and that request is 
 | Your computer | `http://localhost:4000` | `API_URL` in `.env`, if you need another address |
 | Vercel | `https://api.betterbohol.org` | `rewrites` in `vercel.json` |
 
-To run both, start the backend with `npm run dev` in its folder, then start the site here in a second terminal.
+To run both, start the backend with `npm run dev` in its folder, then start the site here in a second terminal. Both must use the keys of the same Clerk application — see [Sign-in](#sign-in) and the [backend README](https://github.com/betterbohol/better-bohol-backend#sign-in-clerk).
+
+## Sign-in
+
+[Clerk](https://clerk.com) handles accounts and passwords; this repository only shows its components. The header shows the **Login** button while signed out and the user's avatar once signed in; `/login` renders the sign-in page. Signed-in requests to the API carry the Clerk session as a bearer token, which the backend verifies.
+
+The site needs the publishable key to start. Set it in `.env`:
+
+| Variable | Description |
+| --- | --- |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Identifies the Clerk application. Safe to expose. |
+
+Get it from the [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys), or create a development application with `npx -y clerk@latest init`. Vite reads `.env` when the dev server starts and bakes the key into the build, so set it before building.
 
 ## Project structure
 
@@ -86,7 +100,7 @@ To run both, start the backend with `npm run dev` in its folder, then start the 
 │   ├── App.jsx           Page routes
 │   ├── index.css         Global styles
 │   ├── site.js           Site name, contact details, menu, and footer links
-│   └── useApi.js         Loads data from the API
+│   └── useApi.js         Loads data from the API, carrying the Clerk session when signed in
 ├── vercel.json           Page addresses and the address of the API
 └── vite.config.js        Development server and build
 ```
@@ -111,7 +125,8 @@ The repository is already configured for [Vercel](https://vercel.com):
 
 1. Deploy the [backend](https://github.com/betterbohol/better-bohol-backend#deployment) first, as its own Vercel project at `api.betterbohol.org`.
 2. Import this repository into your Vercel account.
-3. Deploy. The site needs no environment variables.
+3. In the Vercel project, set `VITE_CLERK_PUBLISHABLE_KEY` for Production and Preview, from the production Clerk instance. The key is baked in at build time, so set it before deploying.
+4. Deploy.
 
 To use another address for the API, change it in `vercel.json`.
 

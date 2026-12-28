@@ -1,3 +1,4 @@
+import { Show, UserButton } from '@clerk/react'
 import { ArrowRight, ChevronDown, FileText, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -99,16 +100,24 @@ export default function Header() {
             ? <Dropdown key={item.to} item={item} open={dropdown === item.to} onToggle={open => setDropdown(open ? item.to : null)} />
             : <NavLink key={item.to} className="nav-item" to={item.to} end={item.to === '/'}>{item.label}</NavLink>)}
           {/* Small screens show the button here instead of in the bar. */}
-          <Link className="nav-item nav-button" to={headerButton.to}>
-            {headerButton.label}
-            <ArrowRight size="1rem" aria-hidden="true" />
-          </Link>
+          <Show when="signed-out">
+            <Link className="nav-item nav-button" to={headerButton.to}>
+              {headerButton.label}
+              <ArrowRight size="1rem" aria-hidden="true" />
+            </Link>
+          </Show>
         </nav>
         <div className="header-info">
           <Weather />
           <Clock />
+          {/* The signed-in user's avatar replaces the Login button. */}
+          <Show when="signed-in">
+            <span className="header-account"><UserButton /></span>
+          </Show>
         </div>
-        <Link className="button" to={headerButton.to}>{headerButton.label}</Link>
+        <Show when="signed-out">
+          <Link className="button" to={headerButton.to}>{headerButton.label}</Link>
+        </Show>
       </div>
     </header>
   )

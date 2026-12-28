@@ -1,3 +1,4 @@
+import { useAuth } from '@clerk/react'
 import { useEffect, useState } from 'react'
 
 // Results are kept until the page is reloaded, so Back shows them at once
@@ -7,6 +8,7 @@ const cache = new Map()
 // const { data, code, loading } = useApi('/api/news')
 // code is the HTTP error code, or 'offline' when there is no connection.
 export function useApi(url) {
+  const { getToken } = useAuth()
   const [state, setState] = useState({ url: null })
 
   useEffect(() => {
@@ -14,7 +16,9 @@ export function useApi(url) {
     async function load() {
       let response
       try {
-        response = await fetch(url, { signal: controller.signal })
+        // Signed-in requests carry the Clerk session so the API knows who is asking.
+        const token = await getToken()
+        response = await fetch(url, { signal: controller.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
       } catch {
         if (!controller.signal.aborted && !cache.has(url)) setState({ url, code: 'offline' })
         return

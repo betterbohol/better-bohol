@@ -64,6 +64,7 @@ time { color: var(--muted); font-size: .9rem; }
 .dropdown small { margin-top: .2rem; color: var(--muted); font-size: .76rem; }
 .dropdown-all { align-items: center; justify-content: end; gap: .5rem; margin-top: .6rem; padding: .75rem .6rem .4rem; border-top: 1px solid var(--line); font-size: .85rem; font-weight: 700; }
 .header-info { display: flex; align-items: center; white-space: nowrap; line-height: 1.35; }
+.header-account { display: flex; margin-left: 1rem; }
 .weather, .clock { display: grid; gap: .15rem; }
 .weather { justify-items: center; padding-right: 1rem; margin-right: 1rem; border-right: 1px solid var(--line); }
 .weather-place { color: var(--brand); font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
