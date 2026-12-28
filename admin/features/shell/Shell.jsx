@@ -5,6 +5,7 @@ import {
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import logo from '../../../src/assets/logo.webp'
+import AccountDialog from '../account/AccountDialog.jsx'
 import Menu from '../../shared/Menu.jsx'
 import Palette from './Palette.jsx'
 import { useShell } from './useShell.js'
@@ -54,7 +55,7 @@ export default function Shell() {
           trigger={<><span className="avatar" aria-hidden="true">{user.name.charAt(0)}</span><ChevronDown size={14} aria-hidden="true" /></>}
           heading={<><strong>{user.name}</strong><span className="help">{shell.role}</span><span className="help">{user.email}</span></>}
           groups={[
-            [{ label: 'User settings', icon: UserCog, to: '/admin/account' }],
+            [{ label: 'User settings', icon: UserCog, onSelect: () => shell.setEditingAccount(true) }],
             [
               { label: 'Compact lists', icon: Rows3, checked: shell.compact, onSelect: shell.toggleCompact },
               { label: 'Pretend to be offline', icon: WifiOff, checked: shell.offline, onSelect: shell.toggleOffline },
@@ -82,7 +83,6 @@ export default function Shell() {
                     <NavLink to={item.to} end={item.to === '/admin'} title={rail ? item.label : undefined} onClick={shell.close}>
                       <item.icon size={18} aria-hidden="true" />
                       <span className="label">{item.label}</span>
-                      {item.badge > 0 && <span className="count">{item.badge}<span className="visually-hidden"> waiting</span></span>}
                     </NavLink>
                   </li>
                 ))}
@@ -105,6 +105,7 @@ export default function Shell() {
 
       {shell.searching && <Palette nav={shell.nav} create={shell.create} close={() => shell.setSearching(false)} />}
       {shell.helping && <Shortcuts close={() => shell.setHelping(false)} />}
+      {shell.editingAccount && <AccountDialog close={() => shell.setEditingAccount(false)} />}
     </div>
   )
 }

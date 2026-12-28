@@ -4,14 +4,13 @@ import {
   MapPinned, MessageSquareWarning, Newspaper, Plug, Settings, Siren, Users,
 } from 'lucide-react'
 import { TYPES } from '../../core/contentTypes.js'
-import { can, inScope } from '../../core/permissions.js'
+import { can } from '../../core/permissions.js'
 
 const typeIcons = { news: Newspaper, services: ListChecks, offices: Landmark, events: CalendarDays, documents: FileText, alerts: Siren }
 
 export function navigation(user, db) {
   const content = can(user, 'content.view')
   const { modules } = db.settings
-  const waiting = type => db.records.filter(record => record.type === type && record.stage === 'in_review' && inScope(user, record)).length
 
   return [
     { label: 'Workspace', items: [
@@ -20,16 +19,16 @@ export function navigation(user, db) {
       { to: '/admin/archive', label: 'Archive', icon: Archive, show: content },
     ] },
     { label: 'Public requests', items: [
-      { to: '/admin/reports', label: 'Reports', icon: MessageSquareWarning, show: can(user, 'reports') && modules.reports, badge: db.reports.filter(report => report.status === 'new').length },
-      { to: '/admin/applications', label: 'Applications', icon: ClipboardList, show: can(user, 'applications'), badge: db.applications.filter(item => item.status === 'received').length },
+      { to: '/admin/reports', label: 'Reports', icon: MessageSquareWarning, show: can(user, 'reports') && modules.reports },
+      { to: '/admin/applications', label: 'Applications', icon: ClipboardList, show: can(user, 'applications') },
     ] },
     { label: 'Content', items: [
-      ...Object.entries(TYPES).map(([type, info]) => ({ to: `/admin/${type}`, label: info.label, icon: typeIcons[type], show: content && modules[type], badge: waiting(type) })),
+      ...Object.entries(TYPES).map(([type, info]) => ({ to: `/admin/${type}`, label: info.label, icon: typeIcons[type], show: content && modules[type] })),
       { to: '/admin/media', label: 'Media', icon: Image, show: content },
     ] },
     { label: 'Data and places', items: [
-      { to: '/admin/connections', label: 'Connections', icon: Plug, show: can(user, 'connections'), badge: db.connections.filter(item => ['failed', 'attention'].includes(item.status)).length },
-      { to: '/admin/portals', label: 'Town portals', icon: MapPinned, show: can(user, 'portals'), badge: db.portals.filter(item => item.status === 'requested').length },
+      { to: '/admin/connections', label: 'Connections', icon: Plug, show: can(user, 'connections') },
+      { to: '/admin/portals', label: 'Town portals', icon: MapPinned, show: can(user, 'portals') },
     ] },
     { label: 'Manage', items: [
       { to: '/admin/analytics', label: 'Analytics', icon: ChartColumn, show: can(user, 'analytics') },

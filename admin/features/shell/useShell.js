@@ -30,6 +30,7 @@ export function useShell() {
   const [open, setOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const [helping, setHelping] = useState(false)
+  const [editingAccount, setEditingAccount] = useState(false)
   const [rail, setRail] = useStored('bb-admin-rail', false)
   const [compact, setCompact] = useStored('bb-admin-compact', false)
   const [closed, setClosed] = useStored('bb-admin-nav-closed', [])
@@ -76,7 +77,7 @@ export function useShell() {
   }, [open])
 
   return {
-    user, role: describeUser(user), main, menu, open, searching, setSearching, helping, setHelping, rail, compact, closed,
+    user, role: describeUser(user), main, menu, open, searching, setSearching, helping, setHelping, editingAccount, setEditingAccount, rail, compact, closed,
     nav: navigation(user, db),
     create: createActions(user, db),
     accounts: db.users.filter(item => item.status === 'active').map(item => ({ id: item.id, label: `${describeUser(item)} (${item.name.split(' ')[0]})` })),

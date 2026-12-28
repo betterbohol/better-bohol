@@ -3,7 +3,7 @@ import { describeUser } from '../../core/permissions.js'
 import { updateProfile } from '../../core/services/authService.js'
 import { useAction, useSession } from '../../shared/hooks.js'
 
-export function useAccount() {
+export function useAccount(done) {
   const user = useSession()
   const action = useAction()
   const [name, setName] = useState(user.name)
@@ -21,7 +21,7 @@ export function useAccount() {
     save: async event => {
       event.preventDefault()
       const saved = await action.run(() => updateProfile({ name }), 'Name saved')
-      if (saved) setName(saved.name)
+      if (saved) done()
     },
   }
 }
