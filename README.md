@@ -9,7 +9,7 @@ Better Bohol is an independent civic technology project for the Province of Boho
 [Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Sign-in](#sign-in) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
 
 > [!NOTE]
-> The project is in early development. The Services page still shows sample entries, and there is no admin interface yet.
+> The project is in early development. The Services page covers selected Provincial Capitol services.
 
 ## Goals
 
@@ -94,10 +94,18 @@ Get it from the [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys), or cr
 ├── public/               Icons and robots.txt (rules for search engines)
 ├── src/
 │   ├── components/       Shared interface components
+│   ├── data/bohol.js     Bohol menu, facts, hotlines and holidays (update holidays every year)
+│   ├── data/province.js  Census, land area and income figures on the About and town pages
+│   ├── data/townProfiles.json    Older censuses, households, ages, barangays and neighbors of each town
+│   ├── data/townBoundaries.json  Town borders on the maps (geoBoundaries, CC BY 3.0 IGO)
 │   ├── data/errors.js    Error page messages
-│   ├── data/services.js  Entries on the Services page
+│   ├── data/services.js  Entries in the Services menu and page
+│   ├── data/travel.js    Entries in the Travel menu and page
+│   ├── data/transparency.js  Entries in the Transparency menu and page
 │   ├── pages/            One component per page
 │   ├── App.jsx           Page routes
+│   ├── accessibility.js  Choices in the accessibility menu
+│   ├── translate.js      Languages and Google Translate
 │   ├── index.css         Global styles
 │   ├── site.js           Site name, contact details, menu, and footer links
 │   └── useApi.js         Loads data from the API, carrying the Clerk session when signed in
@@ -127,6 +135,8 @@ The repository is already configured for [Vercel](https://vercel.com):
 2. Import this repository into your Vercel account.
 3. In the Vercel project, set `VITE_CLERK_PUBLISHABLE_KEY` for Production and Preview, from the production Clerk instance. The key is baked in at build time, so set it before deploying.
 4. Deploy.
+
+The footer shows the commit the site was built from, using Vercel's `VERCEL_GIT_COMMIT_SHA`. If it shows `dev` on the live site, turn on "Automatically expose System Environment Variables" in the Vercel project's settings.
 
 To use another address for the API, change it in `vercel.json`.
 

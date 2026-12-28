@@ -14,7 +14,7 @@ const writes = (user, record) =>
 
 const abilities = {
   'content.view': user => user.role !== 'admin',
-  'content.create': user => role(user, 'author', 'editor', 'superadmin'),
+  'content.create': (user, record) => inScope(user, record) && role(user, 'author', 'editor', 'superadmin'),
   'content.edit': writes,
   'content.review': (user, record) => inScope(user, record) && role(user, 'reviewer', 'editor', 'superadmin') && (!record || !touchedBy(record, user)),
   'content.publish': (user, record) => inScope(user, record) && role(user, 'editor', 'superadmin'),

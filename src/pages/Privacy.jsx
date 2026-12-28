@@ -17,6 +17,14 @@ const sections = [
     body: <p>The weather shown is always for {site.weatherPlace}. Our server requests it from Open-Meteo. We do not ask for your location or send your details to Open-Meteo.</p>,
   },
   {
+    title: 'Translation',
+    body: <p>Pages are translated by Google Translate, and only if you choose a language other than English. Google then receives the text of the page, your IP address and browser details, and handles them under its <a href="https://policies.google.com/privacy">own privacy policy</a>. What you type in the search box is not sent for translation.</p>,
+  },
+  {
+    title: 'Map',
+    body: <p>Street maps come from OpenStreetMap and load only when you choose to show them. The town borders on our maps come from this website. OpenStreetMap then receives your IP address and browser details, and handles them under its <a href="https://osmfoundation.org/wiki/Privacy_Policy">own privacy policy</a>.</p>,
+  },
+  {
     title: 'Accounts and email updates',
     body: <p>Accounts and email updates are not open yet, so the website does not collect information for them. We will update this policy before they open. Your browser remembers whether you have seen our message about email updates, as our <Link to="/legal/cookies">Cookie Policy</Link> explains. We do not receive this or use device fingerprinting.</p>,
   },

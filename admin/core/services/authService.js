@@ -86,6 +86,20 @@ export async function verifyCode(challenge, code, remember) {
   return currentUser()
 }
 
+// The only thing people change about themselves. Access is changed by an administrator.
+export async function updateProfile(input) {
+  const { id } = requireUser()
+  const name = String(input.name || '').trim()
+  const problem = !name ? 'Enter your name.' : name.length > 80 ? 'Use 80 characters or fewer.' : ''
+  if (problem) throw new ServiceError(problem, 'invalid', { name: problem })
+  return write(db => {
+    const user = db.users.find(item => item.id === id)
+    user.name = name
+    log(db, user, 'changed their name')
+    return user
+  })
+}
+
 // Demo only: the "View as" menu. A real system has no such thing.
 export async function viewAs(userId) {
   const remember = Boolean(storage().getItem(SESSION))

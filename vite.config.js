@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
   const proxy = { '/api': { target: API_URL || 'http://localhost:4000', changeOrigin: true } }
   return {
     plugins: [react(), notFoundPage],
+    // Vercel sets this to the commit it is building. The footer shows it. Everything listed
+    // here is public, so never add a secret or the whole of process.env.
+    define: { 'import.meta.env.COMMIT_SHA': JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA ?? '') },
     server: { port: 3000, proxy },
     preview: { port: 3000, proxy },
   }

@@ -16,7 +16,8 @@ function shrink(file, width = 960) {
       canvas.height = Math.round(image.height * scale)
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
-      resolve(canvas.toDataURL('image/jpeg', 0.8))
+      // JPEG has no transparency and would turn it black, so only photos that are already JPEG stay JPEG.
+      resolve(canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp', 0.8))
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)

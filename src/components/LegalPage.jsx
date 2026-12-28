@@ -1,8 +1,9 @@
 import { Printer, Search } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../formatDate.js'
 import { legalLinks } from '../site.js'
+import { useActiveSection } from '../useActiveSection.js'
 import PageTitle from './PageTitle.jsx'
 
 const idFor = title => title.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')
@@ -32,7 +33,7 @@ export default function LegalPage({ title, intro, updated, sections }) {
   const article = useRef(null)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState(null) // ids that match the search, or null when not searching
-  const [active, setActive] = useState(idFor(sections[0].title))
+  const active = useActiveSection(article, found)
 
   const all = sections.map(section => ({ ...section, id: idFor(section.title) }))
   const shown = found ? all.filter(section => found.includes(section.id)) : all
@@ -43,18 +44,6 @@ export default function LegalPage({ title, intro, updated, sections }) {
     setQuery(text)
     setFound(words ? [...article.current.children].filter(section => section.textContent.toLowerCase().includes(words)).map(section => section.id) : null)
   }
-
-  // Marks the section being read in the contents list.
-  useEffect(() => {
-    const update = () => {
-      const visible = [...article.current.children].filter(section => section.id && !section.hidden)
-      const current = visible.findLast(section => section.getBoundingClientRect().top <= 160) ?? visible[0]
-      if (current) setActive(current.id)
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
-  }, [found])
 
   return (
     <div className="legal">

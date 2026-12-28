@@ -35,7 +35,7 @@ export function useEditor({ type, record, copy, media, user }) {
   const initial = () => (record
     ? structuredClone(record.data)
     : copy
-      ? { ...structuredClone(copy.data), title: `${copy.data.title} (copy)`, slug: undefined, seo: undefined }
+      ? { ...structuredClone(copy.data), title: `${copy.data.title} (copy)`, slug: undefined, seo: undefined, ...(user.office !== 'all' && { office: user.office }) }
       : { ...emptyData(type), office: user.office === 'all' ? '' : user.office, title: params.get('title') || '' })
   const [data, setData] = useState(initial)
   const [baseline, setBaseline] = useState(() => JSON.stringify(initial()))
@@ -171,7 +171,8 @@ export function useEditor({ type, record, copy, media, user }) {
       } else if (choice === 'save' && await save({ stay: true })) blocker.proceed()
       else blocker.reset()
     })
-  }, [blocker.state])
+    // The location too: a second try right after the first can go from blocked to blocked.
+  }, [blocker.state, blocker.location?.key])
 
   const fields = fieldsFor(type)
   const value = field => (lang === 'en' ? data[field.key] : data.i18n?.[lang]?.[field.key] || '')

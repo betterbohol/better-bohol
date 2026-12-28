@@ -213,6 +213,23 @@ export function cannotManage(actor, target) {
   return ''
 }
 
+// Raising someone to Super Admin takes two of them, so the last two have to stay.
+const confirmers = users => users.filter(user => user.status === 'active' && user.role === 'superadmin' && can(user, 'users'))
+const KEEP_TWO = 'At least two Super Admins are needed to confirm each other’s changes. Add another one first.'
+
+// Why this person cannot be paused, removed or given a lower role now, or ''.
+export const mustStay = (users, person) => {
+  const list = confirmers(users)
+  return list.length <= 2 && list.some(user => user.id === person.id) ? KEEP_TWO : ''
+}
+
+const checkStays = (db, user) => {
+  const reason = mustStay(db.users, user)
+  if (reason) throw forbidden(reason)
+}
+
+const staysConfirmer = (user, next) => confirmers([{ ...user, ...next }]).length > 0
+
 function checkGrant(actor, input) {
   if (!ROLES[input.role]) throw invalid({ role: 'Choose a role.' })
   if (isSensitive(input.role, input.custom) && actor.role !== 'superadmin') {
@@ -255,6 +272,7 @@ export const setAccess = (id, input) => write(db => {
   if (reason) throw forbidden(reason)
   const next = access(input)
   checkGrant(actor, next)
+  if (!staysConfirmer(user, next)) checkStays(db, user)
   // Raising someone to administrator, or giving a sensitive permission, waits for a second person.
   const raises = isSensitive(next.role, next.custom) && (next.role !== user.role || PERMISSIONS.some(item => item.sensitive && next.custom[item.key] && !user.custom[item.key]))
   if (raises) {
@@ -276,6 +294,7 @@ export const confirmAccess = (id, accept) => write(db => {
   if (accept && (user.pending.by === actor.id || user.id === actor.id)) throw forbidden('A second Super Admin has to confirm this.')
   if (accept) {
     const { by, byName, ...next } = user.pending
+    if (!staysConfirmer(user, next)) checkStays(db, user)
     Object.assign(user, next)
   }
   user.pending = null
@@ -288,6 +307,7 @@ export const setStatus = (id, status) => write(db => {
   const user = find(db.users, id)
   const reason = cannotManage(actor, user)
   if (reason) throw forbidden(reason)
+  if (status !== 'active') checkStays(db, user)
   user.status = status
   log(db, actor, status === 'paused' ? 'paused an account' : 'resumed an account', user.name)
   return user
@@ -298,6 +318,7 @@ export const removeUser = id => write(db => {
   const user = find(db.users, id)
   const reason = cannotManage(actor, user)
   if (reason) throw forbidden(reason)
+  checkStays(db, user)
   db.users = db.users.filter(entry => entry.id !== id)
   log(db, actor, 'removed a person', user.name)
   return user

@@ -1,8 +1,17 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import ErrorPage from './components/ErrorPage.jsx'
 import Layout from './components/Layout.jsx'
+import About from './pages/About.jsx'
 import Article from './pages/Article.jsx'
+import BoholMap from './pages/bohol/BoholMap.jsx'
+import Culture from './pages/bohol/Culture.jsx'
+import Forex from './pages/bohol/Forex.jsx'
+import History from './pages/bohol/History.jsx'
+import Holidays from './pages/bohol/Holidays.jsx'
+import Hotlines from './pages/bohol/Hotlines.jsx'
+import Municipalities from './pages/bohol/Municipalities.jsx'
+import WeatherPage from './pages/bohol/WeatherPage.jsx'
 import Contact from './pages/Contact.jsx'
 import Cookies from './pages/Cookies.jsx'
 import Home from './pages/Home.jsx'
@@ -16,18 +25,29 @@ import Terms from './pages/Terms.jsx'
 import Transparency from './pages/Transparency.jsx'
 import Travel from './pages/Travel.jsx'
 
-// The admin prototype has demo accounts only, so a production build leaves it out
-// unless VITE_ADMIN_PROTOTYPE=true is set.
-const AdminApp = import.meta.env.DEV || import.meta.env.VITE_ADMIN_PROTOTYPE === 'true'
-  ? lazy(() => import('../admin/AdminApp.jsx'))
-  : null
+// The admin prototype is open to everyone: demo accounts, sample data kept in the visitor's browser.
+const AdminApp = lazy(() => import('../admin/AdminApp.jsx'))
+
+// Loaded only when opened, because it brings the figures of every barangay.
+const Town = lazy(() => import('./pages/bohol/Town.jsx'))
 
 export default function App() {
   return (
     <Routes>
-      {AdminApp && <Route path="admin/*" element={<Suspense fallback={<p role="status">Loading admin…</p>}><AdminApp /></Suspense>} />}
+      <Route path="admin/*" element={<Suspense fallback={<p role="status">Loading admin…</p>}><AdminApp /></Suspense>} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="about" element={<About />} />
+        <Route path="bohol" element={<Navigate to="/about" replace />} />
+        <Route path="bohol/history" element={<History />} />
+        <Route path="bohol/culture" element={<Culture />} />
+        <Route path="bohol/municipalities" element={<Municipalities />} />
+        <Route path="bohol/municipalities/:slug" element={<Suspense fallback={<p role="status">Loading…</p>}><Town /></Suspense>} />
+        <Route path="bohol/map" element={<BoholMap />} />
+        <Route path="bohol/hotlines" element={<Hotlines />} />
+        <Route path="bohol/holidays" element={<Holidays />} />
+        <Route path="bohol/forex" element={<Forex />} />
+        <Route path="bohol/weather" element={<WeatherPage />} />
         <Route path="news" element={<News />} />
         <Route path="news/:slug" element={<Article />} />
         <Route path="services" element={<Services />} />

@@ -1,8 +1,7 @@
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mayShow, pauseUpdates, stopUpdates } from '../updatesMemory.js'
-import SubscribeForm from './SubscribeForm.jsx'
 
 const randomDelay = () => (15 + Math.random() * 30) * 1000 // 15 to 45 seconds
 
@@ -14,6 +13,7 @@ const badMoment = () => document.hidden
 // Appears once at a random moment, then not again for 30 days.
 export default function UpdatesPopup() {
   const [open, setOpen] = useState(false)
+  const dialog = useRef(null)
 
   useEffect(() => {
     let timer
@@ -27,23 +27,35 @@ export default function UpdatesPopup() {
     return () => clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    if (!open) return
-    const closeOnEscape = event => { if (event.key === 'Escape') setOpen(false) }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [open])
+  // showModal blocks the page behind, keeps the focus inside and closes with Escape.
+  useEffect(() => { if (open) dialog.current.showModal() }, [open])
 
   if (!open) return null
+  const close = () => dialog.current.close()
   return (
-    <div className="updates-popup" role="dialog" aria-labelledby="popup-title" aria-describedby="popup-note">
-      <button type="button" className="popup-close" aria-label="Close" onClick={() => setOpen(false)}>
-        <X size="1.25rem" aria-hidden="true" />
-      </button>
-      <h2 id="popup-title">Want to hear what’s happening in Bohol?</h2>
-      <p id="popup-note">Email updates are not open yet. For now, read the <Link to="/news" onClick={() => setOpen(false)}>latest news</Link>.</p>
-      <SubscribeForm labelledBy="popup-title" describedBy="popup-note" />
-      <button type="button" className="popup-stop" onClick={() => { stopUpdates(); setOpen(false) }}>Don’t show this again</button>
-    </div>
+    <dialog
+      ref={dialog}
+      className="updates-popup"
+      aria-labelledby="popup-title"
+      aria-describedby="popup-note"
+      onClose={() => setOpen(false)}
+      onClick={event => { if (event.target === event.currentTarget) close() }} // the area around the box
+    >
+      <div className="popup-box">
+        <button type="button" className="popup-close" aria-label="Close" onClick={close}>
+          <X size="1.25rem" aria-hidden="true" />
+        </button>
+        <h2 id="popup-title">Want to hear what’s happening in Bohol?</h2>
+        <p id="popup-note">Email updates are not open yet. For now, read the <Link to="/news" onClick={close}>latest news</Link>.</p>
+        {/* Turn this on once there is a service to store addresses and send the emails. */}
+        <form className="subscribe" aria-labelledby="popup-title" aria-describedby="popup-note">
+          <fieldset disabled>
+            <input type="email" placeholder="Your email address" aria-label="Your email address" />
+            <button type="submit">Subscribe</button>
+          </fieldset>
+        </form>
+        <button type="button" className="popup-stop" onClick={() => { stopUpdates(); close() }}>Don’t show this again</button>
+      </div>
+    </dialog>
   )
 }

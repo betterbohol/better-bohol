@@ -1,7 +1,7 @@
 // Old and new text in one place: removed words struck through, new words highlighted.
+import { changedFields } from '../../core/changes.js'
 import { listMedia } from '../../core/services/siteService.js'
 import { useQuery } from '../../shared/hooks.js'
-import { changedFields } from './useReview.js'
 
 export default function Changes({ type, before, after }) {
   const media = useQuery(listMedia)

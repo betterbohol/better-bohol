@@ -1,9 +1,11 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import logo from '../assets/logo-light.webp'
-import { footerLinks, legalLinks, site, socialLinks } from '../site.js'
+import { footerLinks, legalLinks, repository, site, socialLinks } from '../site.js'
 import SocialIcon from './SocialIcon.jsx'
-import SubscribeForm from './SubscribeForm.jsx'
+
+// The commit this version was built from, set in vite.config.js. Empty on a developer's computer.
+const commit = import.meta.env.COMMIT_SHA
 
 export default function Footer() {
   const socials = socialLinks.filter(link => link.url)
@@ -22,10 +24,6 @@ export default function Footer() {
               {site.phone && <li><Phone size="1rem" aria-hidden="true" /><a href={`tel:${site.phone}`}>{site.phone}</a></li>}
               {site.email && <li><Mail size="1rem" aria-hidden="true" /><a href={`mailto:${site.email}`}>{site.email}</a></li>}
             </ul>
-
-            <h2 id="updates-title">Want to hear what’s happening in Bohol?</h2>
-            <p id="updates-note">Email updates are not open yet. For now, read the <Link to="/news">latest news</Link>.</p>
-            <SubscribeForm labelledBy="updates-title" describedBy="updates-note" />
 
             {socials.length > 0 && (
               <>
@@ -59,6 +57,14 @@ export default function Footer() {
           <p>
             Original content is under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> unless otherwise stated.
             {' '}Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.
+          </p>
+          <p className="footer-version">
+            Version{' '}
+            <span className="notranslate" translate="no">
+              {commit
+                ? <a href={`${repository}/commit/${commit}`} target="_blank" rel="noopener noreferrer" aria-label={`${commit.slice(0, 7)}, see this commit on GitHub (opens in a new tab)`}>{commit.slice(0, 7)}</a>
+                : 'dev'}
+            </span>
           </p>
         </div>
       </div>

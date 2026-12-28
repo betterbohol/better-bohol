@@ -112,15 +112,17 @@ export default function Users() {
             render: person => {
               const reason = site.cannotManage(me, person)
               if (reason) return <span className="help">{reason}</span>
+              const stays = site.mustStay(users.data, person)
               return (
                 <>
                   <button type="button" className="btn" onClick={() => form.open(person)}><Pencil size={14} aria-hidden="true" />Edit access<span className="visually-hidden"> for {person.name}</span></button>
-                  <Menu label={`More actions for ${person.name}`} trigger={<Ellipsis size={18} aria-hidden="true" />} groups={[
+                  {stays && <span className="help" title={stays}>One of the last two Super Admins</span>}
+                  {!stays && <Menu label={`More actions for ${person.name}`} trigger={<Ellipsis size={18} aria-hidden="true" />} groups={[
                     [person.status === 'paused'
                       ? { label: 'Resume account', icon: CirclePlay, onSelect: () => form.pause(person) }
                       : { label: 'Pause account', icon: CirclePause, onSelect: () => form.pause(person) }],
                     [{ label: 'Remove person', icon: UserMinus, danger: true, onSelect: () => form.remove(person) }],
-                  ]} />
+                  ]} />}
                 </>
               )
             },

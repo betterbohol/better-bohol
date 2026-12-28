@@ -2,7 +2,8 @@
 // Phone numbers are zeros and links point to example.gov.ph on purpose.
 import { emptyData, slugify } from './contentTypes.js'
 
-export const VERSION = 1
+// Raise this when the saved shape changes: browsers then start again from the sample data.
+export const VERSION = 2
 export const DEMO_PASSWORD = 'demo-only-2026'
 export const DEMO_CODE = '123456'
 
@@ -62,7 +63,7 @@ export function createSeed(now) {
       live: live ? structuredClone(options.liveData ? { ...full, ...options.liveData } : full) : null,
       liveAt: live ? at(-age) : '', publishAt: '', takeDownAt: '', everPublic: Boolean(live), revision: 1,
       versions: [{ n: 1, at: at(-age - 1), by: name(owner), note: 'First draft', data: structuredClone(full) }],
-      comments: [], contributors: ['draft', 'in_review'].includes(stage) ? [owner] : [],
+      comments: [], contributors: ['published', 'archived'].includes(stage) ? [] : [owner], pastWriters: live ? [owner] : [],
       submittedBy: submitted ? owner : '', submittedAt: submitted ? at(0, -options.waiting || -3) : '',
       archive: null, deleteRequest: null,
       checkedAt: live && ['services', 'offices'].includes(type) ? at(-(options.checked ?? age)) : '',

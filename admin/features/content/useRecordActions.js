@@ -1,6 +1,6 @@
 // Everything that can be done to one record. The list menu and the editor both use it.
 import {
-  Archive, CalendarCheck, CopyPlus, EyeOff, Globe, History, RotateCcw, Search, Trash2,
+  Archive, CalendarCheck, CopyPlus, EyeOff, Globe, History, RotateCcw, Search, Send, Trash2,
 } from 'lucide-react'
 import { ARCHIVE_REASONS } from '../../core/constants.js'
 import { TYPES } from '../../core/contentTypes.js'
@@ -36,11 +36,27 @@ export function useRecordActions() {
       text: 'Visitors see it as soon as it is published.',
       fields: [
         { key: 'publishAt', label: 'Publish on', type: 'datetime', help: 'Leave empty to publish now.' },
-        { key: 'takeDownAt', label: 'Take down on', type: 'datetime', help: 'Leave empty to keep it up.' },
+        { key: 'takeDownAt', label: 'Take down on', type: 'datetime', value: record.takeDownAt, help: 'Leave empty to keep it up.' },
       ],
       confirm: 'Publish',
     }, values => content.publish(record.id, { publishAt: iso(values.publishAt), takeDownAt: iso(values.takeDownAt) }),
-    values => (values.publishAt && new Date(values.publishAt) > new Date() ? 'Scheduled' : 'Published. Visitors can see it now.')),
+    values => (values.publishAt ? 'Scheduled' : 'Published. Visitors can see it now.')),
+
+    // The date is required here, so clearing it cannot publish by accident.
+    reschedule: record => form({
+      title: `Change schedule for “${record.data.title}”`,
+      text: 'It stays hidden until the new time.',
+      fields: [
+        { key: 'publishAt', label: 'Publish on', type: 'datetime', value: record.publishAt, required: true },
+        { key: 'takeDownAt', label: 'Take down on', type: 'datetime', value: record.takeDownAt, help: 'Leave empty to keep it up.' },
+      ],
+      confirm: 'Save schedule',
+    }, values => content.publish(record.id, { publishAt: iso(values.publishAt), takeDownAt: iso(values.takeDownAt) }), 'Schedule saved'),
+
+    publishNow: record => confirm(
+      { title: 'Publish now?', text: 'Visitors see it at once, without waiting for the scheduled time.', confirm: 'Publish now', danger: false },
+      () => content.publish(record.id), 'Published. Visitors can see it now.',
+    ),
 
     archive: record => form({
       title: record.type === 'alerts' ? 'End this alert?' : `Archive this ${TYPES[record.type].singular}?`,
@@ -93,6 +109,7 @@ export function useRecordMenu() {
       ],
       [
         publisher && recheckDue(record) && { label: 'Mark source as checked', icon: CalendarCheck, onSelect: () => actions.markChecked(record) },
+        publisher && record.stage === 'scheduled' && { label: 'Publish now', icon: Send, onSelect: () => actions.publishNow(record) },
         publisher && !alert && !archived && (record.live || record.stage === 'scheduled') && { label: 'Unpublish', icon: EyeOff, onSelect: () => actions.unpublish(record) },
         publisher && !archived && (!alert || record.live) && { label: alert ? 'End this alert' : 'Archive', icon: Archive, onSelect: () => actions.archive(record) },
         publisher && archived && { label: 'Restore', icon: RotateCcw, onSelect: () => actions.restore(record) },

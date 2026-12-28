@@ -3,7 +3,7 @@
 import { emptyData, fieldsFor, isBlank, TYPES, validate } from '../contentTypes.js'
 import { log, newId, nowIso, now, read, ServiceError, write } from '../db.js'
 import { can, touchedBy } from '../permissions.js'
-import { addVersion, archiveRecord, goLive, uniqueSlug } from '../workflow.js'
+import { addVersion, archiveRecord, goLive, reopenForReview, uniqueSlug } from '../workflow.js'
 import { requireUser } from './authService.js'
 
 const find = (db, id) => {
@@ -64,7 +64,7 @@ export const create = (type, input) => write(db => {
   const record = {
     id: newId(type), type, office: data.office || user.office.replace('all', 'Provincial information'), ownerId: user.id,
     stage: 'draft', data, live: null, liveAt: '', publishAt: '', takeDownAt: '', everPublic: false, revision: 1,
-    versions: [], comments: [], contributors: [user.id], submittedBy: '', submittedAt: '', archive: null,
+    versions: [], comments: [], contributors: [user.id], pastWriters: [], submittedBy: '', submittedAt: '', archive: null,
     deleteRequest: null, checkedAt: '', createdAt: nowIso(), updatedAt: nowIso(),
   }
   record.data.slug = uniqueSlug(db.records, record)
@@ -135,15 +135,20 @@ export const requestChanges = (id, comment) => change(id, 'asked for changes', r
   return comment.trim()
 })
 
-export const publish = (id, { publishAt = '', takeDownAt = '' } = {}) => change(id, 'published', (record, db) => {
+// No publishAt means now. Leaving takeDownAt out keeps the saved one; '' removes it.
+export const publish = (id, { publishAt = '', takeDownAt } = {}) => change(id, 'published', (record, db) => {
   const user = need('content.publish', record)
   expect(record, ['approved', 'scheduled'], 'This needs approval from a second person before it can be published.')
   check(record.type, record.data, 'send', db.media)
-  if (takeDownAt && new Date(takeDownAt).getTime() <= Math.max(now(), new Date(publishAt || 0).getTime())) {
+  if (publishAt && !(new Date(publishAt).getTime() > now())) {
+    throw new ServiceError('That publish time has passed.', 'invalid', { publishAt: 'Choose a time in the future.' })
+  }
+  const down = takeDownAt ?? record.takeDownAt
+  if (down && new Date(down).getTime() <= Math.max(now(), new Date(publishAt || 0).getTime())) {
     throw new ServiceError('The take-down time must be after the publish time.', 'invalid', { takeDownAt: 'Choose a later time.' })
   }
-  record.takeDownAt = takeDownAt
-  if (publishAt && new Date(publishAt).getTime() > now()) {
+  record.takeDownAt = down
+  if (publishAt) {
     record.stage = 'scheduled'
     record.publishAt = publishAt
     return 'scheduled'
@@ -158,8 +163,7 @@ export const unpublish = id => change(id, 'unpublished', record => {
   if (!record.live && record.stage !== 'scheduled') throw new ServiceError('This is not public.', 'state')
   record.live = null
   record.liveAt = ''
-  record.publishAt = ''
-  record.stage = 'draft'
+  reopenForReview(record)
 })
 
 export const archive = (id, { reason, replacementUrl = '' }) => change(id, 'archived', record => {
@@ -173,13 +177,11 @@ export const restore = id => change(id, 'restored from the archive', record => {
   need('content.publish', record)
   expect(record, ['archived'], 'This is not in the archive.')
   // Restoring gives a draft, so it is reviewed again before the public sees it.
-  record.stage = 'draft'
+  reopenForReview(record)
   record.archive = null
   record.live = null
   record.liveAt = ''
   record.takeDownAt = ''
-  record.contributors = []
-  record.submittedBy = ''
   if (record.data.endsAt && new Date(record.data.endsAt).getTime() <= now()) record.data.endsAt = ''
 })
 
@@ -187,11 +189,10 @@ export const restoreVersion = (id, n) => change(id, 'restored an older version',
   const user = need('content.edit', record)
   expect(record, ['draft', 'in_review', 'approved', 'scheduled', 'published'], 'Restore this item from the archive first.')
   const old = record.versions.find(item => item.n === n)
+  if (old.data.office !== record.office) need('content.edit', { ...record, office: old.data.office }, 'That version belongs to another office.')
   record.data = structuredClone(old.data)
   record.office = record.data.office || record.office
-  record.stage = 'draft'
-  record.publishAt = ''
-  record.submittedBy = ''
+  reopenForReview(record)
   if (!record.contributors.includes(user.id)) record.contributors.push(user.id)
   addVersion(record, user, `Restored version ${n}`, nowIso())
   return `version ${n}`

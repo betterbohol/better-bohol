@@ -1,4 +1,9 @@
-import { services } from './data/services.js'
+import { Cookie, FileSearch, FileText, House, Info, Landmark, Mail, Network, Newspaper, Plane, ShieldCheck } from 'lucide-react'
+import { boholGroups, districts } from './data/bohol.js'
+import { serviceGroups } from './data/services.js'
+import { transparencyGroups } from './data/transparency.js'
+import { travelGroups } from './data/travel.js'
+import { allTowns } from './towns.js'
 
 // The site's name, text and menu live here so they are changed in one place.
 export const site = {
@@ -11,18 +16,28 @@ export const site = {
   weatherPlace: 'Tagbilaran, Bohol', // the location is set in the backend, in server/weatherRoutes.js
 }
 
-// An item with children opens a dropdown, with a link to the item's own page at the end.
+// Links each topic to its own page, or to its place on the page at "path".
+const linkTopics = (path, groups) => groups.map(group => ({
+  title: group.title,
+  items: group.items.map(item => ({ ...item, to: item.to ?? `${path}#${item.id}` })),
+}))
+
+// An item with groups opens a dropdown with one column for each group.
 export const menu = [
   { to: '/', label: 'Home' },
-  {
-    to: '/services',
-    label: 'Services',
-    viewAll: 'View all services',
-    children: services.map(service => ({ to: `/services#${service.id}`, label: service.name, text: service.summary })),
-  },
-  { to: '/travel', label: 'Travel' },
-  { to: '/transparency', label: 'Transparency' },
+  { to: '/about', label: 'Bohol', groups: boholGroups },
+  { to: '/services', label: 'Services', viewAll: 'View all services', groups: linkTopics('/services', serviceGroups) },
+  { to: '/travel', label: 'Travel', viewAll: 'View all travel information', groups: linkTopics('/travel', travelGroups) },
+  { to: '/transparency', label: 'Transparency', viewAll: 'View all transparency links', groups: linkTopics('/transparency', transparencyGroups) },
   { to: '/news', label: 'News' },
+]
+
+// Small links under the menu on phones and tablets.
+export const menuLinks = [
+  { to: '/bohol/hotlines', label: 'Hotlines' },
+  { to: '/contact', label: 'Contact' },
+  { to: '/about#better-bohol', label: 'About us' },
+  { to: '/login', label: 'Login' },
 ]
 
 export const headerButton = { to: '/login', label: 'Login' }
@@ -36,6 +51,7 @@ export const footerLinks = [
     title: 'Explore Bohol',
     links: [
       ...menu.map(({ to, label }) => ({ to, label })),
+      { to: '/about#better-bohol', label: 'About us' },
       { to: '/contact', label: 'Contact' },
       { to: '/sitemap', label: 'Sitemap' },
       { url: repository, label: 'Source code' },
@@ -69,20 +85,49 @@ export const footerLinks = [
 
 // Shown at the bottom of the footer, with the short name, and of each legal page.
 export const legalLinks = [
-  { to: '/legal/privacy', label: 'Privacy Policy', short: 'Privacy' },
-  { to: '/legal/terms', label: 'Terms of Use', short: 'Terms' },
-  { to: '/legal/cookies', label: 'Cookie Policy', short: 'Cookies' },
+  { to: '/legal/privacy', label: 'Privacy Policy', short: 'Privacy', icon: ShieldCheck, text: 'What information we handle, and why.' },
+  { to: '/legal/terms', label: 'Terms of Use', short: 'Terms', icon: FileText, text: 'The rules for using this website.' },
+  { to: '/legal/cookies', label: 'Cookie Policy', short: 'Cookies', icon: Cookie, text: 'What your browser saves for this website.' },
 ]
 
-// The links on the Sitemap page.
+// Topics with a page of their own are already listed under that page.
+const ownTopics = (path, groups) => linkTopics(path, groups)
+  .map(({ title, items }) => ({ title, links: items.filter(item => item.to.startsWith(`${path}#`)) }))
+  .filter(({ links }) => links.length > 0)
+
+// The sections of the Sitemap page. The search page looks through the same links.
 // Leave out login, admin and other account pages.
 export const sitemap = [
   {
+    id: 'main-pages',
     title: 'Main pages',
-    links: [...menu.map(({ to, label }) => ({ to, label })), { to: '/contact', label: 'Contact' }, { to: '/sitemap', label: 'Sitemap' }],
+    groups: [{
+      links: [
+        { to: '/', icon: House, label: 'Home', text: 'Search, services and the latest news.' },
+        { to: '/services', icon: Landmark, label: 'Services', text: 'Where to go for public services.' },
+        { to: '/travel', icon: Plane, label: 'Travel', text: 'Places to see and how to get here.' },
+        { to: '/transparency', icon: FileSearch, label: 'Transparency', text: 'Budgets, audits, contracts and laws.' },
+        { to: '/news', icon: Newspaper, label: 'News', text: 'Updates from around Bohol.' },
+        { to: '/about#better-bohol', icon: Info, label: 'About us', text: `What ${site.name} is and how to help.` },
+        { to: '/contact', icon: Mail, label: 'Contact', text: 'Send a question or feedback.' },
+        { to: '/sitemap', icon: Network, label: 'Sitemap', text: 'Every page on this website.' },
+      ],
+    }],
   },
-  { title: 'Services', links: services.map(service => ({ to: `/services#${service.id}`, label: service.name })) },
-  { title: 'Legal', links: legalLinks },
+  { id: 'bohol', title: 'Bohol', groups: boholGroups.map(({ title, items }) => ({ title, links: items })) },
+  {
+    id: 'towns',
+    title: 'Cities and towns',
+    compact: true, // Names only, because the list is long.
+    groups: districts.map(({ name }) => ({
+      title: name,
+      links: allTowns.filter(town => town.districtName === name).map(town => ({ to: town.to, label: town.name, text: `${name}, ZIP ${town.zip}` })),
+    })),
+  },
+  { id: 'services', title: 'Services', groups: ownTopics('/services', serviceGroups) },
+  { id: 'travel', title: 'Travel', groups: ownTopics('/travel', travelGroups) },
+  { id: 'transparency', title: 'Transparency', groups: ownTopics('/transparency', transparencyGroups) },
+  { id: 'legal', title: 'Legal', groups: [{ links: legalLinks }] },
 ]
 
 // An icon appears in the footer once its url is filled in.

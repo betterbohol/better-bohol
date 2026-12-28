@@ -40,12 +40,24 @@ export function addVersion(record, user, note, at) {
   record.versions.push({ n: record.versions.length + 1, at, by: user?.name || 'System', note, data: clone(record.data) })
 }
 
+const allWriters = record => [...new Set([...(record.pastWriters || []), ...record.contributors])]
+
+// The whole text goes through review again, so everyone who ever wrote it counts as its writer.
+export function reopenForReview(record) {
+  record.stage = 'draft'
+  record.publishAt = ''
+  record.submittedBy = ''
+  record.contributors = allWriters(record)
+}
+
 export function goLive(record, at) {
   record.live = clone(record.data)
   record.liveAt = at
   record.stage = 'published'
   record.everPublic = true
   record.publishAt = ''
+  // The next draft starts with nobody in it, but we remember who wrote what is now public.
+  record.pastWriters = allWriters(record)
   record.contributors = []
   record.submittedBy = ''
   if (record.type === 'services' || record.type === 'offices') record.checkedAt ||= at

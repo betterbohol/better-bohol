@@ -1,0 +1,5 @@
+.adm.dialog.account-dialog::backdrop { background: rgb(6 26 51 / .35); backdrop-filter: blur(6px); }
+.adm .account-facts { margin: 1rem 0 .5rem; }
+.adm .account-facts div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding-block: .3rem; }
+.adm .account-facts dt { width: 6rem; font-weight: 600; }
+.adm .account-facts dd { flex: 1; min-width: 14rem; margin: 0; overflow-wrap: anywhere; }

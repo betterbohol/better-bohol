@@ -18,6 +18,8 @@ export function PageHeader({ title, text, children, back }) {
   )
 }
 
+export { date, dateTime } from '../core/text.js'
+
 export const Badge = ({ tone = 'neutral', dot, children }) => <span className={`badge ${tone} ${dot ? 'dot' : ''}`}>{children}</span>
 
 export const BackLink = ({ to, label }) => <Link className="back" to={to}><ChevronLeft size={16} aria-hidden="true" />Back to {label}</Link>
@@ -84,7 +86,3 @@ export const NotFound = () => (
   </Empty>
 )
 
-const dateFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' })
-const timeFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' })
-export const date = value => (value ? dateFormat.format(new Date(value)) : 'Never')
-export const dateTime = value => (value ? timeFormat.format(new Date(value)) : 'Never')

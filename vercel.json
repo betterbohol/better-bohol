@@ -5,6 +5,10 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://api.betterbohol.org/api/$1" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/bohol", "destination": "/index.html" },
+    { "source": "/bohol/:page(history|culture|municipalities|map|hotlines|holidays|forex|weather)", "destination": "/index.html" },
+    { "source": "/bohol/municipalities/:slug", "destination": "/index.html" },
     { "source": "/news", "destination": "/index.html" },
     { "source": "/news/:slug", "destination": "/index.html" },
     { "source": "/services", "destination": "/index.html" },
@@ -16,7 +20,9 @@
     { "source": "/legal/terms", "destination": "/index.html" },
     { "source": "/legal/privacy", "destination": "/index.html" },
     { "source": "/legal/cookies", "destination": "/index.html" },
-    { "source": "/login", "destination": "/index.html" }
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" }
   ],
   "headers": [
     {

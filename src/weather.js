@@ -1,0 +1,16 @@
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Moon, Sun } from 'lucide-react'
+
+// Codes are explained at https://open-meteo.com/en/docs
+export function describeWeather(code, isDay) {
+  const clear = isDay ? Sun : Moon
+  if (code === 0) return ['Clear skies', clear]
+  if (code === 1) return ['Mostly clear', clear]
+  if (code === 2) return ['Partly cloudy', isDay ? CloudSun : CloudMoon]
+  if (code === 3) return ['Cloudy', Cloud]
+  if (code === 45 || code === 48) return ['Foggy', CloudFog]
+  if (code >= 51 && code <= 57) return ['Drizzle', CloudDrizzle]
+  if (code >= 61 && code <= 67) return ['Rain', CloudRain]
+  if (code >= 80 && code <= 82) return ['Rain showers', CloudRain]
+  if (code >= 95) return ['Thunderstorm', CloudLightning]
+  return ['', Cloud]
+}

@@ -4,11 +4,13 @@ import { beforeEach, test } from 'node:test'
 import { configure, getDb, memoryStorage } from '../core/db.js'
 import { DEMO_CODE, DEMO_PASSWORD } from '../core/seed.js'
 import { publicView } from '../core/workflow.js'
-import { currentUser, signIn, signOut, verifyCode, viewAs } from '../core/services/authService.js'
+import { currentUser, signIn, signOut, updateProfile, verifyCode, viewAs } from '../core/services/authService.js'
 import * as content from '../core/services/contentService.js'
 import * as requests from '../core/services/requestService.js'
 import * as site from '../core/services/siteService.js'
 import { can } from '../core/permissions.js'
+import { changedFields } from '../core/changes.js'
+import { diffWords } from '../core/text.js'
 import { healthFor, summaryFor, tasksFor } from '../core/selectors.js'
 import { TYPES } from '../core/contentTypes.js'
 
@@ -112,6 +114,92 @@ test('nobody approves what they edited, and sending back needs a comment', async
   assert.equal(stored(item.id).stage, 'draft')
 })
 
+test('people who work in one office only write for that office', async () => {
+  await login('ana')
+  await assert.rejects(content.create('news', { ...sample.news, office: 'Health' }), { code: 'forbidden', message: /only add items for Education/ })
+  const created = await content.create('news', sample.news)
+  await assert.rejects(content.save(created.id, { office: 'Health' }), { code: 'forbidden' })
+  await viewAs('maria')
+  await content.save(created.id, { office: 'Health' })
+  await content.save(created.id, { office: 'Education' })
+  await viewAs('ana')
+  await assert.rejects(content.restoreVersion(created.id, 2), { code: 'forbidden' })
+  await content.submit(created.id)
+})
+
+test('writers cannot approve their own text after it was public', async () => {
+  // Joel writes, Carlo approves, Maria publishes.
+  const publishNews = async () => {
+    await viewAs('joel')
+    const { id } = await content.create('news', sample.news)
+    await content.submit(id)
+    await viewAs('carlo')
+    await content.approve(id)
+    await viewAs('maria')
+    await content.publish(id)
+    return id
+  }
+  const reopen = {
+    unpublish: id => content.unpublish(id),
+    restore: async id => { await content.archive(id, { reason: 'finished' }); await content.restore(id) },
+    'older version': id => content.restoreVersion(id, 1),
+  }
+  await login('maria')
+  for (const [name, open] of Object.entries(reopen)) {
+    const id = await publishNews()
+    await open(id)
+    await content.submit(id)
+    await viewAs('joel')
+    await assert.rejects(content.approve(id), { code: 'forbidden' }, name)
+    await viewAs('carlo')
+    await content.approve(id)
+  }
+  // Someone else's change to a published item is still fine for the first writer to check.
+  const id = await publishNews()
+  await content.save(id, { summary: 'Maria changed this.' })
+  await content.submit(id)
+  await viewAs('joel')
+  await content.approve(id)
+})
+
+test('changing a schedule never publishes by accident and keeps the take-down date', async () => {
+  await login('maria')
+  const item = getDb().records.find(record => record.stage === 'approved')
+  const at = hours => new Date(clock + hours * 3600000).toISOString()
+  await content.publish(item.id, { publishAt: at(1), takeDownAt: at(5) })
+  await assert.rejects(content.publish(item.id, { publishAt: at(-1) }), error => Boolean(error.fields.publishAt))
+  assert.equal(stored(item.id).stage, 'scheduled')
+  await content.publish(item.id, { publishAt: at(2) })
+  assert.equal(stored(item.id).publishAt, at(2))
+  assert.equal(stored(item.id).takeDownAt, at(5))
+  await content.publish(item.id)
+  assert.equal(stored(item.id).stage, 'published')
+  assert.equal(stored(item.id).takeDownAt, at(5))
+})
+
+test('the changes tab shows links, pictures, formatting, address and search settings', () => {
+  const before = { title: 'A', slug: 'a', body: '<p>Go <a target="_blank" href="https://a.example/">here</a></p>' }
+  const show = change => changedFields('news', before, { ...before, ...change }).map(({ label, parts }) => [label, parts.filter(part => part.type === 'added').map(part => part.text).join('')])
+  assert.deepEqual(show({}), [])
+  assert.match(show({ body: before.body.replace('a.example', 'b.example') })[0][1], /https:\/\/b\.example/)
+  assert.match(show({ body: before.body + '<img src="data:x" alt="Map">' })[0][1], /picture: Map/)
+  assert.match(show({ body: before.body.replace('Go', '<strong>Go</strong>') })[0][1], /formatting/)
+  assert.deepEqual(show({ slug: 'b' }), [['Page address', 'b']])
+  assert.deepEqual(show({ seo: { index: 'No' } }), [['Show in search engines', 'No']])
+  assert.deepEqual(show({ seo: { index: 'Yes', canonical: 'https://c.example/' } }), [['Main address, if this page is a copy', 'https://c.example/']])
+})
+
+test('a change near the end of a long article is still found', () => {
+  const long = Array.from({ length: 3000 }, (_, n) => `word${n}`).join(' ')
+  const parts = diffWords(long, long.replace('word2990', 'new'))
+  assert.deepEqual(parts.filter(part => part.type !== 'same').map(part => part.text).sort(), ['new', 'word2990'])
+  // Too different to match word by word: nothing may be left out.
+  const other = long.replaceAll('word', 'other')
+  const all = diffWords(long, other)
+  assert.equal(all.filter(part => part.type !== 'added').map(part => part.text).join(''), long)
+  assert.equal(all.filter(part => part.type !== 'removed').map(part => part.text).join(''), other)
+})
+
 test('scheduled publishing and take-down happen on time', async () => {
   await login('maria')
   const item = getDb().records.find(record => record.stage === 'approved')
@@ -166,6 +254,20 @@ test('custom permissions add and remove abilities, within limits', async () => {
   assert.equal(getDb().users.find(user => user.id === 'carlo').role, 'admin')
 })
 
+test('two Super Admins always remain', async () => {
+  await login('sofia')
+  await assert.rejects(site.removeUser('rico'), { code: 'forbidden', message: /At least two Super Admins/ })
+  await assert.rejects(site.setStatus('rico', 'paused'), { code: 'forbidden' })
+  await assert.rejects(site.setAccess('rico', { role: 'editor', office: 'all' }), { code: 'forbidden' })
+  await assert.rejects(site.setAccess('rico', { role: 'superadmin', office: 'all', custom: { users: false } }), { code: 'forbidden' })
+  // With a third one, any of them can go, but only one.
+  await site.setAccess('maria', { role: 'superadmin', office: 'all' })
+  await viewAs('rico')
+  await site.confirmAccess('maria', true)
+  await site.removeUser('sofia')
+  await assert.rejects(site.removeUser('maria'), { code: 'forbidden' })
+})
+
 test('reports: contact stays hidden until asked, and opening it is logged', async () => {
   await login('liza')
   const [first] = await requests.listReports()
@@ -183,4 +285,18 @@ test('home numbers match the tasks and records', async () => {
   assert.equal(summaryFor(db, user, clock).review, db.records.filter(record => record.stage === 'in_review').length)
   assert.ok(tasksFor(db, user, clock).every(task => task.to.startsWith('/admin/')))
   assert.ok(healthFor(db, clock).every(row => row.part <= row.whole))
+})
+
+test('people can change their own name, and nothing else about their account', async () => {
+  const before = await login('maria')
+  const { role, email } = before
+  await updateProfile({ name: '  Maria Santos  ', role: 'superadmin', email: 'other@example.com' })
+  assert.equal(currentUser().name, 'Maria Santos')
+  assert.equal(currentUser().role, role)
+  assert.equal(currentUser().email, email)
+  assert.equal(getDb().activity[0].action, 'changed their name')
+  await assert.rejects(updateProfile({ name: '   ' }), error => Boolean(error.fields.name))
+  await assert.rejects(updateProfile({ name: 'x'.repeat(81) }), error => Boolean(error.fields.name))
+  await signOut()
+  await assert.rejects(updateProfile({ name: 'Nobody' }), { code: 'signed-out' })
 })

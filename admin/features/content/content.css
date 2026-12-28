@@ -31,3 +31,6 @@
 
 @media (min-width: 75.01rem) { .adm .split.previewing { grid-template-columns: minmax(0, 1fr) 24rem; } }
 @media (max-width: 75rem) { .adm .split.previewing aside { order: -1; } }
+
+.adm .diff del + ins,
+.adm .diff ins + del { margin-left: .35em; }

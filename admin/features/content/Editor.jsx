@@ -94,6 +94,10 @@ function Editor({ type, record, copy, media, user }) {
         </div>
       )
     }
+    // People who work in one office only write for that office.
+    if (field.key === 'office' && user.office !== 'all') {
+      return <Field key={key} {...props} field={{ ...field, options: [...new Set([data.office, user.office])].filter(Boolean) }} />
+    }
     return <Field key={key} {...props} field={lang === 'en' ? field : { ...field, label: `${field.label} (${LANGUAGES[lang]})`, required: false }} />
   }
 
@@ -127,7 +131,7 @@ function Editor({ type, record, copy, media, user }) {
           {!locked && <button type="button" className={`btn ${unsent ? '' : 'primary'}`} aria-keyshortcuts="Control+S Meta+S" disabled={busy || Boolean(record && !editor.dirty)} onClick={() => editor.save()}>Save draft</button>}
           {!locked && unsent && <button type="button" className="btn primary" disabled={busy} onClick={editor.send}>{alert ? 'Ask for confirmation' : 'Send for review'}</button>}
           {reviewable && <Link className="btn primary" to="review">{alert ? 'Check and confirm' : 'Review'}</Link>}
-          {publisher && !alert && ['approved', 'scheduled'].includes(record.stage) && <button type="button" className="btn primary" disabled={busy || editor.dirty} onClick={actions.publish}>{record.stage === 'scheduled' ? 'Change schedule' : 'Publish'}</button>}
+          {publisher && !alert && ['approved', 'scheduled'].includes(record.stage) && <button type="button" className="btn primary" disabled={busy || editor.dirty} onClick={record.stage === 'scheduled' ? actions.reschedule : actions.publish}>{record.stage === 'scheduled' ? 'Change schedule' : 'Publish'}</button>}
           {archived && publisher && <button type="button" className="btn primary" disabled={busy} onClick={actions.restore}>Restore</button>}
           {record && <Menu label="More actions" className="btn more" trigger={<Ellipsis size={18} aria-hidden="true" />} groups={menu(record, actions)} />}
         </div>
