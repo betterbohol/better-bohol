@@ -7,7 +7,7 @@
 .adm .permission.changed { background: #fff1cc; }
 .adm .bars { margin: 0; padding: 0; list-style: none; }
 .adm .bars li { margin-bottom: .75rem; }
-.adm .bars div { display: flex; justify-content: space-between; gap: 1rem; }
+.adm .bars div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
 .adm .bars strong { white-space: nowrap; }
 .adm .bars progress { width: 100%; height: .5rem; accent-color: var(--brand); }
 .adm .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
