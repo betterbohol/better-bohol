@@ -12,6 +12,8 @@
     "db:migrate": "node --env-file-if-exists=.env server/migrate.js"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "express": "^5.3.0",
     "lucide-react": "^1.96.0",
     "pg": "^8.23.1",
