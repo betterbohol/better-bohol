@@ -2,6 +2,16 @@ import { BookOpen, Building2, CalendarDays, ClipboardCheck, FileText, Fingerprin
 
 const charter = 'https://phrmdo.bohol.gov.ph/wp-content/uploads/2026/04/PHRMDO-CITIZEN-CHARTER-2026.pdf'
 
+// Services at the same office share contact details but may use different extensions.
+const provincialHR = {
+  name: 'Provincial HR office',
+  address: 'ground floor, New Provincial Capitol Complex, Lino Chatto Drive, Cogon District, Tagbilaran City',
+  hours: 'Monday to Friday, 8 am to 5 pm',
+  phone: '412-1188 or 411-0138',
+  url: 'https://phrmdo.bohol.gov.ph/contact-us/',
+  linkLabel: 'Confirm details with provincial HR',
+}
+
 // Shown in the Services menu and on the Services page.
 // The id is used in links such as /services#health, so keep it unique on the page.
 // Use "to" when the topic has its own page here, or "url" and "source" for an official website.
@@ -51,6 +61,7 @@ export const serviceGroups = [
     items: [
       {
         id: 'capitol-assistance',
+        office: provincialHR,
         icon: Building2,
         label: 'Find the right Capitol office',
         text: 'Call or visit the Public Assistance and Complaints Desk for directions or a referral.',
@@ -63,6 +74,7 @@ export const serviceGroups = [
       },
       {
         id: 'hr-documents',
+        office: provincialHR,
         icon: FileText,
         label: 'Submit documents to provincial HR',
         text: 'Send letters, applications or endorsements through the Administrative Support Unit.',
@@ -75,6 +87,7 @@ export const serviceGroups = [
       },
       {
         id: 'policy-records',
+        office: provincialHR,
         icon: ScrollText,
         label: 'Request a copy of a provincial policy',
         text: 'Ask provincial HR for a photocopy of a policy record held by the office.',
