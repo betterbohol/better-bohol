@@ -9,7 +9,7 @@ const cache = new Map()
 // code is the HTTP error code, or 'offline' when there is no connection.
 export function useApi(url) {
   // Undefined until Clerk has loaded. Public data must not wait for that: Clerk can be slow, blocked or down.
-  const { getToken, isSignedIn } = useSession()
+  const { getToken, isSignedIn } = useAuth()
   const signedIn = Boolean(isSignedIn)
   const [state, setState] = useState({ url: null })
 
