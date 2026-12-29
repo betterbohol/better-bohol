@@ -1,3 +1,4 @@
+import { create } from 'zustand'
 import { read, write } from './browserStorage.js'
 
 // Each setting becomes a data attribute on <html>. The styles are at the end of index.css.
@@ -15,7 +16,7 @@ export const switches = [
 ]
 const names = ['text', ...switches.map(({ name }) => name)]
 
-export function savedSettings() {
+function saved() {
   try {
     return JSON.parse(read(key)) ?? {}
   } catch {
@@ -30,8 +31,18 @@ export function applySettings(settings) {
   }
 }
 
-export function saveSettings(settings) {
+// const settings = useAccessibility(state => state.settings)
+// Outside components, use useAccessibility.getState().
+export const useAccessibility = create((set, get) => ({
+  settings: saved(),
+  // An empty value turns a setting off.
+  change: changes => set({ settings: { ...get().settings, ...changes } }),
+  reset: () => set({ settings: {} }),
+}))
+
+// Every change is shown and saved here, wherever it was made.
+useAccessibility.subscribe(({ settings }) => {
   const chosen = Object.fromEntries(Object.entries(settings).filter(([, value]) => value))
   write(key, Object.keys(chosen).length > 0 ? JSON.stringify(chosen) : '')
   applySettings(chosen)
-}
+})

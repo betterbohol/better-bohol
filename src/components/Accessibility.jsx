@@ -1,12 +1,11 @@
 import { PersonStanding } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { savedSettings, saveSettings, switches, textSizes } from '../accessibility.js'
+import { useRef } from 'react'
+import { switches, textSizes, useAccessibility } from '../accessibility.js'
 import { closeEvents } from './closeEvents.js'
 
 export default function Accessibility({ open, onToggle }) {
   const button = useRef(null)
-  const [settings, setSettings] = useState(savedSettings)
-  const change = next => { setSettings(next); saveSettings(next) }
+  const { settings, change, reset } = useAccessibility()
 
   return (
     <div className="accessibility" {...closeEvents(open, onToggle, button)}>
@@ -21,7 +20,7 @@ export default function Accessibility({ open, onToggle }) {
           <div className="text-sizes">
             {textSizes.map(({ value, label }) => (
               <label key={label}>
-                <input type="radio" name="text-size" checked={(settings.text ?? '') === value} onChange={() => change({ ...settings, text: value })} />
+                <input type="radio" name="text-size" checked={(settings.text ?? '') === value} onChange={() => change({ text: value })} />
                 <span>{label}</span>
               </label>
             ))}
@@ -30,10 +29,10 @@ export default function Accessibility({ open, onToggle }) {
         {switches.map(({ name, label }) => (
           <label key={name} className="switch">
             <span>{label}</span>
-            <input type="checkbox" role="switch" checked={Boolean(settings[name])} onChange={event => change({ ...settings, [name]: event.target.checked ? 'on' : '' })} />
+            <input type="checkbox" role="switch" checked={Boolean(settings[name])} onChange={event => change({ [name]: event.target.checked ? 'on' : '' })} />
           </label>
         ))}
-        <button type="button" className="accessibility-reset" onClick={() => change({})}>Reset</button>
+        <button type="button" className="accessibility-reset" onClick={reset}>Reset</button>
       </div>
     </div>
   )

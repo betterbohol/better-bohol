@@ -31,6 +31,7 @@ See [ROADMAP.md](ROADMAP.md) for the full rationale, vision, mission, objectives
 | --- | --- |
 | [React](https://react.dev) and [React Router](https://reactrouter.com) | User interface and page routing |
 | [Clerk](https://clerk.com) | Sign-in: accounts and sessions |
+| [Zustand](https://zustand.docs.pmnd.rs) | State shared between components |
 | [Lucide](https://lucide.dev) | Icons |
 | [Fontsource](https://fontsource.org) | Font: Inter |
 | [Vite](https://vite.dev) | Development server and build |
@@ -105,7 +106,7 @@ Get it from the [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys), or cr
 │   ├── data/transparency.js  Entries in the Transparency menu and page
 │   ├── pages/            One component per page
 │   ├── App.jsx           Page routes
-│   ├── accessibility.js  Choices in the accessibility menu
+│   ├── accessibility.js  Choices in the accessibility menu, in a Zustand store
 │   ├── addressFilter.js  Keeps search words and filters in the address
 │   ├── translate.js      Languages and Google Translate
 │   ├── index.css         Global styles
