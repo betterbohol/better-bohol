@@ -61,7 +61,7 @@ function Form({ record, media }) {
             {!locked && <button type="submit" className="btn primary" disabled={action.busy}>Save</button>}
           </form>
         </Card>
-        <aside>
+        <aside aria-label="Search and sharing details">
           <Card title="On a search engine">
             <p className="help">{address}</p>
             <p className="serp-title">{seo.title}</p>

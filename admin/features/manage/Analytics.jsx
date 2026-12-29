@@ -56,7 +56,7 @@ export default function Analytics() {
             </table>
           </Card>
         </div>
-        <aside>
+        <aside aria-label="Site health and feedback">
           <Card title="Site health"><Health rows={healthFor(db)} /></Card>
           <Card title="Did this page help? (sample figures)"><p>Yes: {db.feedback.yes} of {answered} answers.</p></Card>
         </aside>

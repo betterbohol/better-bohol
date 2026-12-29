@@ -177,7 +177,7 @@ function Editor({ type, record, copy, media, user }) {
             )}
         </div>
 
-        <aside>
+        <aside aria-label="Article details">
           {record?.deleteRequest && (
             <Card title="Delete for good?">
               <p>{record.deleteRequest.name} asked for this. {record.deleteRequest.by === user.id && 'A second Super Admin has to confirm. Use View as to switch.'}</p>

@@ -61,7 +61,7 @@ function Review({ record, media }) {
             <button type="button" className="btn" disabled={review.busy || !review.comment.trim()} onClick={review.addComment}>Add comment</button>
           </Card>
         </div>
-        <aside>
+        <aside aria-label="Review details">
           <Card title="Reviewer checklist">
             {review.labels.map(label => (
               <Field key={label} field={{ key: label, type: 'checkbox', label }} value={review.ticked.includes(label)} disabled={Boolean(blocked)} onChange={on => review.tick(label, on)} />

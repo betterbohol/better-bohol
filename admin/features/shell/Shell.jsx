@@ -66,7 +66,7 @@ export default function Shell() {
         />
       </header>
 
-      <aside id="admin-menu" className={`side ${shell.open ? 'open' : ''}`}>
+      <aside id="admin-menu" aria-label="Admin menu" className={`side ${shell.open ? 'open' : ''}`}>
         <div className="side-head">
           <Link className="brand" to="/admin" onClick={shell.close}><img src={logo} alt="Better Bohol admin" /></Link>
           <button type="button" className="collapse" aria-pressed={rail} title={rail ? 'Expand menu' : 'Collapse menu'} aria-label="Icons only" onClick={shell.toggleRail}>

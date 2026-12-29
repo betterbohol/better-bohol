@@ -46,7 +46,7 @@ function Report({ report, all }) {
             <button type="button" className="btn" disabled={form.busy || !form.note.trim()} onClick={form.addNote}>Add note</button>
           </Card>
         </div>
-        <aside>
+        <aside aria-label="Report handling">
           <Card title="Handling">
             <Field field={{ key: 'status', label: 'Status', type: 'select', options: Object.entries(requests.REPORT_STATUSES).map(([value, label]) => ({ value, label })) }} value={report.status} onChange={value => value && form.update({ status: value })} />
             <Field field={{ key: 'category', label: 'Category', type: 'select', options: requests.REPORT_CATEGORIES }} value={report.category} onChange={value => value && form.update({ category: value })} />
