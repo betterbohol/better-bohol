@@ -14,9 +14,20 @@ export default function NewsList({ limit }) {
   return (
     <>
       <div className={!loading && !items.length ? 'notice' : undefined}>
-        <div role="status" className={items.length ? 'visually-hidden' : undefined}>{status}</div>
+        <div role="status" className={loading || items.length ? 'visually-hidden' : undefined}>{status}</div>
         {code && <button type="button" className="button" onClick={retry}>Try again</button>}
       </div>
+      {loading && (
+        <ul className="cards" aria-hidden="true">
+          {[1, 2, 3].map(card => (
+            <li key={card} className="card-loading">
+              <span />
+              <span />
+              <span />
+            </li>
+          ))}
+        </ul>
+      )}
       {items.length > 0 && (
         <ul className="cards">
           {items.map(item => (
