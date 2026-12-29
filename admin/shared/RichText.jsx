@@ -30,7 +30,7 @@ export default function RichText({ label, value, onChange, disabled, error, medi
     if (!values) return
     const href = values.href.trim()
     if (!href || href === 'https://') run(chain => chain.extendMarkRange('link').unsetLink())
-    else if (editor.state.selection.empty) run(chain => chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }))
+    else if (editor.state.selection.empty && !editor.isActive('link')) run(chain => chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }))
     else run(chain => chain.extendMarkRange('link').setLink({ href }))
   }
 

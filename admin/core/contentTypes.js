@@ -140,7 +140,8 @@ export function validate(type, data, stage = 'draft', media = []) {
     if (picture && !picture.alt.trim()) errors.image = 'This picture has no description. Add one in Media.'
     if (picture && picture.consent === 'missing') errors.image = 'Consent for this picture is missing. Record it in Media.'
     for (const [lang, text] of Object.entries(data.i18n || {})) {
-      if ((text.title || textOf(text.body)) && !text.checked) errors[`i18n.${lang}`] = `The ${lang === 'fil' ? 'Filipino' : 'Cebuano'} text needs a person to check it.`
+      const written = Object.entries(text).some(([key, value]) => key !== 'checked' && textOf(value))
+      if (written && !text.checked) errors[`i18n.${lang}`] = `The ${lang === 'fil' ? 'Filipino' : 'Cebuano'} text needs a person to check it.`
     }
   }
   return errors

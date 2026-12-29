@@ -10,9 +10,9 @@ import * as requests from '../core/services/requestService.js'
 import * as site from '../core/services/siteService.js'
 import { can } from '../core/permissions.js'
 import { changedFields } from '../core/changes.js'
-import { diffWords } from '../core/text.js'
-import { healthFor, summaryFor, tasksFor } from '../core/selectors.js'
-import { TYPES } from '../core/contentTypes.js'
+import { diffWords, fromInput, toInput } from '../core/text.js'
+import { dueDays, dueLabel, healthFor, summaryFor, tasksFor } from '../core/selectors.js'
+import { TYPES, validate } from '../core/contentTypes.js'
 
 let storage
 let clock
@@ -285,6 +285,45 @@ test('home numbers match the tasks and records', async () => {
   assert.equal(summaryFor(db, user, clock).review, db.records.filter(record => record.stage === 'in_review').length)
   assert.ok(tasksFor(db, user, clock).every(task => task.to.startsWith('/admin/')))
   assert.ok(healthFor(db, clock).every(row => row.part <= row.whole))
+})
+
+test('due days follow the calendar in the Philippines', () => {
+  const now = Date.parse('2026-12-28T02:00:00Z') // 10:00 in Manila
+  const label = iso => dueLabel(dueDays(iso, now))
+  assert.equal(label('2026-12-27T15:59:00Z'), '1 day late') // 23:59 the day before
+  assert.equal(label('2026-12-28T04:00:00Z'), 'Today')
+  assert.equal(label('2026-12-28'), 'Today')
+  assert.equal(label('2026-12-28T16:00:00Z'), 'In 1 day') // midnight
+})
+
+test('date and time inputs use Philippine time in every time zone', () => {
+  assert.equal(fromInput('2027-02-01T08:00'), '2027-02-01T00:00:00.000Z')
+  assert.equal(toInput('2027-02-01T00:00:00.000Z'), '2027-02-01T08:00')
+  assert.equal(fromInput(''), '')
+  assert.equal(toInput('nonsense'), '')
+})
+
+test('two items never share an address, also not with a public copy or an older version', async () => {
+  await login('maria')
+  const slug = id => stored(id).data.slug
+  const first = await content.create('news', sample.news)
+  await content.save(first.id, { slug: 'renamed' })
+  const second = await content.create('news', sample.news)
+  await content.restoreVersion(first.id, 1)
+  assert.notEqual(slug(first.id), slug(second.id))
+
+  const live = getDb().records.find(record => record.type === 'news' && record.stage === 'published')
+  const address = live.live.slug
+  await content.save(live.id, { slug: 'moved' })
+  const third = await content.create('news', { ...sample.news, title: live.data.title })
+  assert.notEqual(slug(third.id), address)
+})
+
+test('any translated text needs a person to check it', () => {
+  const errors = fil => validate('news', { ...sample.news, i18n: { fil } }, 'send')
+  assert.ok(errors({ summary: 'Buod', checked: false })['i18n.fil'])
+  assert.deepEqual(errors({ summary: 'Buod', checked: true }), {})
+  assert.deepEqual(errors({ summary: '', checked: false }), {})
 })
 
 test('people can change their own name, and nothing else about their account', async () => {

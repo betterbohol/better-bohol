@@ -51,6 +51,7 @@ export function AllContent() {
 }
 
 export function ReviewQueue() {
+  const user = useSession()
   const records = useQuery(() => content.list())
   if (records.loading) return <Loading />
   if (records.error) return <Failure error={records.error} />
@@ -59,7 +60,7 @@ export function ReviewQueue() {
       <PageHeader title="Review queue" text="Waiting for a second person, or approved and waiting to be published" />
       <DataList
         label="Review queue"
-        rows={records.data.filter(record => ['in_review', 'approved', 'scheduled'].includes(record.stage))}
+        rows={records.data.filter(record => ['in_review', 'approved', 'scheduled'].includes(record.stage) && inScope(user, record))}
         defaultSort="sent:asc"
         filters={[typeFilter]}
         tabs={[

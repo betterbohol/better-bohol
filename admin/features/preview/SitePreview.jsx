@@ -20,12 +20,12 @@ export default function SitePreview() {
   const go = next => setParams(next === 'home' ? {} : { page: next })
 
   const on = sections.filter(type => db.settings.modules[type])
-  const published = db.records.map(record => ({ record, view: publicView(record) })).filter(item => item.view)
+  const published = db.records.filter(record => db.settings.modules[record.type]).map(record => ({ record, view: publicView(record) })).filter(item => item.view)
   const listed = type => published
     .filter(item => item.record.type === type && item.view.listed)
     .sort((a, b) => b.record.liveAt.localeCompare(a.record.liveAt))
   const item = published.find(entry => entry.record.id === params.get('item'))
-  const alerts = db.settings.modules.alerts ? listed('alerts') : []
+  const alerts = listed('alerts')
 
   const cards = list => (list.length
     ? (

@@ -20,7 +20,7 @@ export function navigation(user, db) {
     ] },
     { label: 'Public requests', items: [
       { to: '/admin/reports', label: 'Reports', icon: MessageSquareWarning, show: can(user, 'reports') && modules.reports },
-      { to: '/admin/applications', label: 'Applications', icon: ClipboardList, show: can(user, 'applications') },
+      { to: '/admin/applications', label: 'Applications', icon: ClipboardList, show: can(user, 'applications') && modules.applications },
     ] },
     { label: 'Content', items: [
       ...Object.entries(TYPES).map(([type, info]) => ({ to: `/admin/${type}`, label: info.label, icon: typeIcons[type], show: content && modules[type] })),

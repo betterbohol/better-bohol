@@ -5,7 +5,15 @@
 
 set -e
 
-if git diff --quiet HEAD^ HEAD -- \
+# Compare with the last deployment, not the last commit: one push can hold several commits.
+# Build when there is no earlier deployment, or when it is missing from Vercel's shallow clone.
+previous="${VERCEL_GIT_PREVIOUS_SHA:-}"
+if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
+  echo "No earlier deployment to compare with. Proceeding with build."
+  exit 1
+fi
+
+if git diff --quiet "$previous" HEAD -- \
   . \
   ':(exclude)*.md' \
   ':(exclude)**/*.md' \

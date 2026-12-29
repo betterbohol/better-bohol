@@ -8,7 +8,9 @@ const cache = new Map()
 // const { data, code, loading } = useApi('/api/news')
 // code is the HTTP error code, or 'offline' when there is no connection.
 export function useApi(url) {
-  const { getToken } = useAuth()
+  // Undefined until Clerk has loaded. Public data must not wait for that: Clerk can be slow, blocked or down.
+  const { getToken, isSignedIn } = useAuth()
+  const signedIn = Boolean(isSignedIn)
   const [state, setState] = useState({ url: null })
 
   useEffect(() => {
@@ -17,7 +19,8 @@ export function useApi(url) {
       let response
       try {
         // Signed-in requests carry the Clerk session so the API knows who is asking.
-        const token = await getToken()
+        const token = signedIn ? await getToken().catch(() => null) : null
+        if (controller.signal.aborted) return
         response = await fetch(url, { signal: controller.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
       } catch {
         if (!controller.signal.aborted && !cache.has(url)) setState({ url, code: 'offline' })
@@ -32,7 +35,7 @@ export function useApi(url) {
     }
     load()
     return () => controller.abort()
-  }, [url])
+  }, [url, signedIn])
 
   // A result for an earlier address counts as still loading.
   if (state.url === url) return { ...state, loading: false }

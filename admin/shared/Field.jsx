@@ -1,5 +1,6 @@
 // One form control, chosen by field.type. Used by the editor, dialogs and settings.
 import { useId } from 'react'
+import { fromInput, toInput } from '../core/text.js'
 
 const option = item => (typeof item === 'string' ? { value: item, label: item } : item)
 
@@ -55,9 +56,10 @@ export function Field({ field, value, onChange, error, disabled, children }) {
     )
   } else {
     const inputType = { datetime: 'datetime-local', number: 'number' }[type] || type
-    // Stored times are ISO; the control wants local time without a zone.
-    const shown = type === 'datetime' && value ? toLocal(value) : value ?? ''
-    control = <input {...common} type={inputType} min={type === 'number' ? 0 : undefined} value={shown} onChange={event => onChange(event.target.value)} autoComplete={field.autoComplete || 'off'} />
+    // Stored times are ISO; the control wants Philippine time without a zone.
+    const datetime = type === 'datetime'
+    const shown = datetime && value ? toInput(value) : value ?? ''
+    control = <input {...common} type={inputType} min={type === 'number' ? 0 : undefined} value={shown} onChange={event => onChange(datetime ? fromInput(event.target.value) : event.target.value)} autoComplete={field.autoComplete || 'off'} />
   }
 
   return (
@@ -69,10 +71,4 @@ export function Field({ field, value, onChange, error, disabled, children }) {
       {error && <p className="error" id={`${id}-error`}>{error}</p>}
     </div>
   )
-}
-
-export function toLocal(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }

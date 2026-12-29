@@ -16,6 +16,23 @@ const timeFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeS
 export const date = value => (value ? dateFormat.format(new Date(value)) : 'Never')
 export const dateTime = value => (value ? timeFormat.format(new Date(value)) : 'Never')
 
+// The Philippines is 8 hours ahead of UTC all year.
+const MANILA = 8 * 3600000
+const DAY = 86400000
+
+// Calendar days in the Philippines from now until a date: 0 is today, below 0 is past.
+export const daysUntil = (value, now) => Math.floor((new Date(value).getTime() + MANILA) / DAY) - Math.floor((new Date(now).getTime() + MANILA) / DAY)
+
+// Date and time inputs have no time zone. They always show and take Philippine time, wherever the person is.
+export function toInput(value) {
+  const at = new Date(value).getTime()
+  return Number.isNaN(at) ? '' : new Date(at + MANILA).toISOString().slice(0, 16)
+}
+export function fromInput(value) {
+  const at = new Date(`${value}:00+08:00`)
+  return Number.isNaN(at.getTime()) ? '' : at.toISOString()
+}
+
 const LIMIT = 1500 // words and spaces compared one by one
 
 // Word-by-word difference: [{ type: 'same' | 'added' | 'removed', text }]

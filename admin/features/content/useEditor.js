@@ -14,15 +14,18 @@ const draftStore = {
       return null
     }
   },
-  write(key, data) {
+  // The revision tells whether someone else saved after this text was kept.
+  write(key, data, revision) {
     try {
-      window.localStorage.setItem(key, JSON.stringify({ data, at: Date.now() }))
+      window.localStorage.setItem(key, JSON.stringify({ data, revision, at: Date.now() }))
     } catch {
       // Out of space: the unsaved-changes warning still protects the work.
     }
   },
   clear: key => window.localStorage.removeItem(key),
 }
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 // copy: a record to start a new one from.
 export function useEditor({ type, record, copy, media, user }) {
@@ -44,7 +47,10 @@ export function useEditor({ type, record, copy, media, user }) {
 
   const dirty = JSON.stringify(data) !== baseline
   const leaving = useRef(false)
-  const recoveryKey = `bb-admin-recovery-${user.id}-${type}-${record?.id || 'new'}`
+  const latest = useRef(data)
+  useEffect(() => { latest.current = data })
+  const recoveryKeyFor = id => `bb-admin-recovery-${user.id}-${type}-${id}`
+  const recoveryKey = recoveryKeyFor(record?.id || 'new')
   const [recovery, setRecovery] = useState(() => {
     const saved = draftStore.read(recoveryKey)
     return saved && JSON.stringify(saved.data) !== baseline ? saved : null
@@ -65,7 +71,7 @@ export function useEditor({ type, record, copy, media, user }) {
   // Keep unsaved work on this device, so a refresh or lost signal does not lose it.
   useEffect(() => {
     if (!dirty) return
-    const keep = () => draftStore.write(recoveryKey, data)
+    const keep = () => draftStore.write(recoveryKey, data, revision)
     const warn = event => { keep(); event.preventDefault() }
     const timer = setTimeout(keep, 500)
     window.addEventListener('beforeunload', warn)
@@ -73,14 +79,22 @@ export function useEditor({ type, record, copy, media, user }) {
       clearTimeout(timer)
       window.removeEventListener('beforeunload', warn)
     }
-  }, [data, dirty, recoveryKey])
+  }, [data, dirty, recoveryKey, revision])
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
 
-  const finishSave = saved => {
+  // Takes over the saved copy, but keeps the fields that were typed in while it was being saved.
+  // sent is the text that was given to be saved.
+  const finishSave = (saved, sent) => {
     draftStore.clear(recoveryKey)
     setRecovery(null)
     adopt(saved)
+    const typed = Object.entries(latest.current).filter(([key, value]) => !same(value, sent[key]))
+    if (!typed.length) return
+    const next = { ...structuredClone(saved.data), ...Object.fromEntries(typed) }
+    setData(next)
+    // A new item opens in a fresh editor, which offers this text back.
+    if (!record) draftStore.write(recoveryKeyFor(saved.id), next, saved.revision)
   }
 
   const open = id => {
@@ -98,7 +112,7 @@ export function useEditor({ type, record, copy, media, user }) {
       'Draft saved. It is not public.',
     )
     if (!saved) return null
-    finishSave(saved)
+    finishSave(saved, data)
     if (!record && !stay) open(saved.id)
     return saved
   }
@@ -117,7 +131,7 @@ export function useEditor({ type, record, copy, media, user }) {
       () => content.submit(current.id),
       type === 'alerts' ? 'Sent. A second person has to confirm it before the public sees it.' : 'Sent for review. A second person has to approve it.',
     )
-    if (sent) adopt(sent)
+    if (sent) finishSave(sent, current.data)
     if (!record) open(current.id)
   }
 
@@ -188,7 +202,12 @@ export function useEditor({ type, record, copy, media, user }) {
     data, fields, value, change, setChecked, lang, setLang, dirty, newer, recovery, busy: action.busy || actions.busy, errors: action.errors,
     save, send,
     actions: Object.fromEntries(Object.keys(actions).filter(name => name !== 'busy').map(name => [name, () => perform(name)])),
-    restoreRecovery: () => { setData(recovery.data); setRecovery(null) },
+    // Going back to the revision it was written on shows the "newer version" choice when someone saved since.
+    restoreRecovery: () => {
+      setData(recovery.data)
+      if (record) setRevision(recovery.revision ?? 0)
+      setRecovery(null)
+    },
     discardRecovery: () => { draftStore.clear(recoveryKey); setRecovery(null) },
     takeTheirs: () => { adopt(record); draftStore.clear(recoveryKey) },
     keepMine: () => setRevision(record.revision),

@@ -32,7 +32,10 @@ function Form({ initial }) {
 
   async function wipe() {
     const sure = await ask({ title: 'Reset all sample data?', text: 'Everything you added or changed in this browser is removed.', confirm: 'Reset data', danger: true })
-    if (sure) reset()
+    if (!sure) return
+    reset()
+    setValues(structuredClone(getDb().settings))
+    action.setErrors({})
   }
 
   return (

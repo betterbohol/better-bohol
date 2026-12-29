@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom'
 import LegalPage from '../components/LegalPage.jsx'
 import { repository, site } from '../site.js'
 
-// Update this page before adding accounts, email updates, forms or analytics.
+// Update this page before adding email updates, forms or analytics, or changing how accounts work.
 const sections = [
   {
     title: 'In short',
-    body: <p>You can read this website without giving us your name, email address or any other personal details. We do not use advertising or analytics, and we do not sell personal information.</p>,
+    body: <p>You can read this website without an account and without giving us your name, email address or any other personal details. If you create an account, we ask only for your email address. We do not use advertising or analytics, and we do not sell personal information.</p>,
   },
   {
     title: 'Information processed when you visit',
@@ -25,8 +25,17 @@ const sections = [
     body: <p>Street maps come from OpenStreetMap and load only when you choose to show them. The town borders on our maps come from this website. OpenStreetMap then receives your IP address and browser details, and handles them under its <a href="https://osmfoundation.org/wiki/Privacy_Policy">own privacy policy</a>.</p>,
   },
   {
-    title: 'Accounts and email updates',
-    body: <p>Accounts and email updates are not open yet, so the website does not collect information for them. We will update this policy before they open. Your browser remembers whether you have seen our message about email updates, as our <Link to="/legal/cookies">Cookie Policy</Link> explains. We do not receive this or use device fingerprinting.</p>,
+    title: 'Accounts',
+    body: (
+      <>
+        <p>An account is optional. Sign-in is run by <a href="https://clerk.com/legal/privacy">Clerk</a>. If you sign up or sign in, Clerk receives your email address, sends you a code, and keeps your account and a record of your sign-ins. While you are signed in, your browser also sends our own server a token that shows who you are.</p>
+        <p>Clerk’s sign-in software loads on every page, even if you have no account, so Clerk receives your IP address and browser details when you visit. Clerk may process information outside the Philippines, under its own privacy policy.</p>
+      </>
+    ),
+  },
+  {
+    title: 'Email updates',
+    body: <p>Email updates are not open yet, so the website does not collect information for them. We will update this policy before they open. Your browser remembers whether you have seen our message about email updates, as our <Link to="/legal/cookies">Cookie Policy</Link> explains. We do not receive this or use device fingerprinting.</p>,
   },
   {
     title: 'Other websites',
@@ -43,5 +52,5 @@ const sections = [
 ]
 
 export default function Privacy() {
-  return <LegalPage title="Privacy Policy" intro={`What happens to your information when you visit ${site.name}.`} updated="2026-12-28" sections={sections} />
+  return <LegalPage title="Privacy Policy" intro={`What happens to your information when you visit ${site.name}.`} updated="2026-12-29" sections={sections} />
 }

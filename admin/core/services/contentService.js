@@ -185,12 +185,13 @@ export const restore = id => change(id, 'restored from the archive', record => {
   if (record.data.endsAt && new Date(record.data.endsAt).getTime() <= now()) record.data.endsAt = ''
 })
 
-export const restoreVersion = (id, n) => change(id, 'restored an older version', record => {
+export const restoreVersion = (id, n) => change(id, 'restored an older version', (record, db) => {
   const user = need('content.edit', record)
   expect(record, ['draft', 'in_review', 'approved', 'scheduled', 'published'], 'Restore this item from the archive first.')
   const old = record.versions.find(item => item.n === n)
   if (old.data.office !== record.office) need('content.edit', { ...record, office: old.data.office }, 'That version belongs to another office.')
   record.data = structuredClone(old.data)
+  record.data.slug = uniqueSlug(db.records, record) // Another item may have taken the old address.
   record.office = record.data.office || record.office
   reopenForReview(record)
   if (!record.contributors.includes(user.id)) record.contributors.push(user.id)

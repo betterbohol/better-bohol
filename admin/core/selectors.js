@@ -1,11 +1,11 @@
 // Every number and task on screen is worked out here from the records, so totals always agree.
 import { TYPES } from './contentTypes.js'
 import { can, inScope, touchedBy } from './permissions.js'
-import { textOf } from './text.js'
+import { daysUntil, textOf } from './text.js'
 import { recheckDue } from './workflow.js'
 
 export const recordPath = record => `/admin/${record.type}/${record.id}`
-export const dueDays = (iso, now) => Math.ceil((new Date(iso).getTime() - now) / 86400000)
+export const dueDays = daysUntil
 
 export const dueLabel = days =>
   days < 0 ? `${-days} day${days === -1 ? '' : 's'} late` : days === 0 ? 'Today' : `In ${days} day${days === 1 ? '' : 's'}`
@@ -73,7 +73,7 @@ export function healthFor(db, now = Date.now()) {
   const services = db.records.filter(record => record.type === 'services' && record.live && record.stage !== 'archived')
   const checked = services.filter(record => now - new Date(record.checkedAt || record.liveAt).getTime() < 182 * 86400000)
   const answered = db.reports.filter(report => report.replies.length || report.status === 'closed')
-  const onTime = answered.filter(report => !report.replies.length || report.replies[0].at <= report.dueAt)
+  const onTime = answered.filter(report => !report.replies.length || dueDays(report.dueAt, report.replies[0].at) >= 0)
   const translatable = db.records.filter(record => TYPES[record.type].translatable && record.live && record.stage !== 'archived')
   const translated = translatable.filter(record => Object.values(record.live.i18n || {}).some(text => text.checked))
   return [

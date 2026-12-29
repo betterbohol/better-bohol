@@ -8,6 +8,7 @@ const sections = [
     title: 'At a glance',
     body: (
       <dl className="legal-list">
+        <div><dt>Sign-in</dt><dd>Set by Clerk, our sign-in service</dd></div>
         <div><dt>Security checks</dt><dd>Only when needed</dd></div>
         <div><dt>Translation</dt><dd>Only if you choose another language</dd></div>
         <div><dt>Language and accessibility</dt><dd>Remembered in your browser</dd></div>
@@ -23,7 +24,7 @@ const sections = [
   },
   {
     title: 'Cookies we use',
-    body: <p>In English, our public pages do not set cookies. We do not use advertising, analytics or social media tracking cookies.</p>,
+    body: <p>Our sign-in service can set cookies on any page. The other cookies below are set only when they are needed or when you choose a feature that uses them. We do not use advertising, analytics or social media tracking cookies.</p>,
   },
   {
     title: 'What your browser remembers',
@@ -34,6 +35,10 @@ const sections = [
         <p>These are kept in your browser’s local storage. The date for the message goes in session storage if local storage is blocked. They are not cookies, do not identify you or your device, and are not sent to us. They stay until you clear this website’s data in your browser.</p>
       </>
     ),
+  },
+  {
+    title: 'Sign-in cookies',
+    body: <p>Accounts are run by <a href="https://clerk.com/legal/privacy">Clerk</a>. Its software loads on every page to check whether you are signed in, and it can set cookies and save data in your browser even if you have no account. If you sign in, its cookies keep you signed in. They are not used for advertising.</p>,
   },
   {
     title: 'Security cookies',
@@ -61,14 +66,14 @@ const sections = [
   },
   {
     title: 'Managing cookies',
-    body: <p>You can view, delete or block cookies in your browser’s settings. If you block them, a security check may not finish.</p>,
+    body: <p>You can view, delete or block cookies in your browser’s settings. If you block them, you may not be able to sign in, and a security check may not finish.</p>,
   },
   {
     title: 'Changes and questions',
-    body: <p>If we add features that need cookies, such as accounts, we will update this page first. For questions, see the <Link to="/contact">Contact page</Link>. See also our <Link to="/legal/privacy">Privacy Policy</Link>.</p>,
+    body: <p>If we add other features that need cookies, we will update this page first. For questions, see the <Link to="/contact">Contact page</Link>. See also our <Link to="/legal/privacy">Privacy Policy</Link>.</p>,
   },
 ]
 
 export default function Cookies() {
-  return <LegalPage title="Cookie Policy" intro={`How ${site.name} uses cookies.`} updated="2026-12-28" sections={sections} />
+  return <LegalPage title="Cookie Policy" intro={`How ${site.name} uses cookies.`} updated="2026-12-29" sections={sections} />
 }

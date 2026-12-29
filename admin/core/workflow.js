@@ -2,6 +2,7 @@
 // A record holds a working copy (data) and, once published, a separate public copy (live).
 // Editing changes only data, so visitors keep seeing live until it is approved and published.
 import { slugify } from './contentTypes.js'
+import { daysUntil } from './text.js'
 
 const DAY = 86400000
 const clone = value => structuredClone(value)
@@ -98,12 +99,13 @@ export function recheckDue(record, now = Date.now()) {
   const months = record.type === 'offices' && record.live.hotline ? 3 : 6
   const due = new Date(record.checkedAt || record.liveAt)
   due.setMonth(due.getMonth() + months)
-  return { due: due.toISOString(), days: Math.ceil((due.getTime() - now) / DAY) }
+  return { due: due.toISOString(), days: daysUntil(due, now) }
 }
 
+// An address is taken by a working copy and by the public copy, which can still have an older one.
 export function uniqueSlug(records, record) {
   const base = slugify(record.data.slug || record.data.title) || record.id
-  const taken = new Set(records.filter(other => other.id !== record.id && other.type === record.type).map(other => other.data.slug))
+  const taken = new Set(records.filter(other => other.id !== record.id && other.type === record.type).flatMap(other => [other.data.slug, other.live?.slug]))
   let slug = base
   for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`
   return slug
