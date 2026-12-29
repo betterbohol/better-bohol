@@ -5,13 +5,19 @@ import { useSession } from './session.jsx'
 // and returns to the same place. They are still refreshed each time.
 const cache = new Map()
 
-// const { data, code, loading } = useApi('/api/news')
+// const { data, code, loading, retry } = useApi('/api/news')
 // code is the HTTP error code, or 'offline' when there is no connection.
 export function useApi(url) {
   // Undefined until Clerk has loaded. Public data must not wait for that: Clerk can be slow, blocked or down.
   const { getToken, isSignedIn } = useSession()
   const signedIn = Boolean(isSignedIn)
   const [state, setState] = useState({ url: null })
+  const [attempt, setAttempt] = useState(0)
+
+  function retry() {
+    setState({ url: null })
+    setAttempt(current => current + 1)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -35,9 +41,9 @@ export function useApi(url) {
     }
     load()
     return () => controller.abort()
-  }, [url, signedIn])
+  }, [url, signedIn, attempt])
 
   // A result for an earlier address counts as still loading.
-  if (state.url === url) return { ...state, loading: false }
-  return cache.has(url) ? { data: cache.get(url), loading: false } : { loading: true }
+  if (state.url === url) return { ...state, loading: false, retry }
+  return cache.has(url) ? { data: cache.get(url), loading: false, retry } : { loading: true, retry }
 }
