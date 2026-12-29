@@ -93,12 +93,22 @@ export function applySchedules(records, now = Date.now()) {
   return changed
 }
 
+// Add calendar months in UTC, clamping to the last day of the target month.
+function addMonths(source, months) {
+  const due = new Date(source)
+  const day = due.getUTCDate()
+  due.setUTCDate(1)
+  due.setUTCMonth(due.getUTCMonth() + months)
+  const lastDay = new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth() + 1, 0)).getUTCDate()
+  due.setUTCDate(Math.min(day, lastDay))
+  return due
+}
+
 // Services and offices are rechecked on a timetable.
 export function recheckDue(record, now = Date.now()) {
   if (!record.live || record.stage === 'archived' || !['services', 'offices'].includes(record.type)) return null
   const months = record.type === 'offices' && record.live.hotline ? 3 : 6
-  const due = new Date(record.checkedAt || record.liveAt)
-  due.setMonth(due.getMonth() + months)
+  const due = addMonths(record.checkedAt || record.liveAt, months)
   return { due: due.toISOString(), days: daysUntil(due, now) }
 }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { configure, getDb, memoryStorage } from '../core/db.js'
 import { DEMO_CODE, DEMO_PASSWORD } from '../core/seed.js'
-import { publicView } from '../core/workflow.js'
+import { publicView, recheckDue } from '../core/workflow.js'
 import { currentUser, signIn, signOut, updateProfile, verifyCode, viewAs } from '../core/services/authService.js'
 import * as content from '../core/services/contentService.js'
 import * as requests from '../core/services/requestService.js'
@@ -338,4 +338,16 @@ test('people can change their own name, and nothing else about their account', a
   await assert.rejects(updateProfile({ name: 'x'.repeat(81) }), error => Boolean(error.fields.name))
   await signOut()
   await assert.rejects(updateProfile({ name: 'Nobody' }), { code: 'signed-out' })
+})
+
+test('recheck dates clamp to the last day of shorter months', () => {
+  const service = checkedAt => ({ type: 'services', stage: 'published', live: {}, checkedAt })
+  const hotline = checkedAt => ({ type: 'offices', stage: 'published', live: { hotline: '911' }, checkedAt })
+
+  assert.equal(recheckDue(service('2026-08-31T08:00:00.000Z'), clock).due, '2027-02-28T08:00:00.000Z')
+  assert.equal(recheckDue(service('2027-08-31T08:00:00.000Z'), clock).due, '2028-02-29T08:00:00.000Z')
+  assert.equal(recheckDue(hotline('2026-11-30T08:00:00.000Z'), clock).due, '2027-02-28T08:00:00.000Z')
+  assert.equal(recheckDue(hotline('2027-11-30T08:00:00.000Z'), clock).due, '2028-02-29T08:00:00.000Z')
+  assert.equal(recheckDue(hotline('2026-08-31T08:00:00.000Z'), clock).due, '2026-11-30T08:00:00.000Z')
+  assert.equal(recheckDue(service('2026-03-15T08:00:00.000Z'), clock).due, '2026-09-15T08:00:00.000Z')
 })
