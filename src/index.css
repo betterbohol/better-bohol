@@ -239,6 +239,11 @@ main:has(> :is(.hero, .page-band)) { max-width: none; padding-top: 0; padding-in
 @media (min-width: 60rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cards li { padding: 1.25rem; border: 1px solid var(--line); border-radius: .75rem; overflow-wrap: anywhere; }
 .cards p { margin: 0; color: var(--muted); }
+.card-loading span { display: block; height: 1rem; margin-bottom: .75rem; border-radius: .25rem; background: var(--line); animation: card-pulse 1.5s ease-in-out infinite; }
+.card-loading span:first-child { width: 40%; }
+.card-loading span:last-child { height: 3rem; margin-bottom: 0; }
+@keyframes card-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .card-loading span { animation: none; } }
 .notice { padding: 1rem 1.25rem; border-radius: .75rem; background: var(--surface); }
 .error-page { padding-block: clamp(1rem, 6vw, 4rem); text-align: center; }
 .error-page h1, .error-page .intro { margin-inline: auto; }
