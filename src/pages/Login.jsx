@@ -25,8 +25,8 @@ const appearance = {
     card: { padding: '1.75rem .25rem', border: 0, borderRadius: 0, boxShadow: 'none' },
     headerTitle: { fontFamily: 'var(--heading-font)', fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-.015em', lineHeight: 1.333 },
     headerSubtitle: { fontSize: '.8125rem', lineHeight: 1.5 },
-    formFieldInput: { minHeight: '2.5rem' },
-    formButtonPrimary: { minHeight: '2.5rem' },
+    formFieldInput: { minHeight: '2.75rem', borderRadius: '.5rem', fontSize: '.9375rem' },
+    formButtonPrimary: { minHeight: '2.75rem', borderRadius: '.5rem', fontSize: '.875rem', fontWeight: 600 },
     footer: { background: 'none' },
     // Clerk's own links between the two forms. The line under the form does this.
     footerAction: { display: 'none' },
