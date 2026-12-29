@@ -1,4 +1,4 @@
-import { UserButton } from '@clerk/react'
+import { ClerkFailed, ClerkLoading, UserButton } from '@clerk/react'
 import { useState } from 'react'
 // "Bohol's Chocolate Hills" by Rogel Tura, CC0, from Wikimedia Commons.
 import photo from '../assets/chocolate-hills-1920.webp'
@@ -25,7 +25,17 @@ export default function Login() {
         <div className="login-main">
           <PageTitle intro="Sign in or create a free account with just your email. No password — we send a code instead.">Login</PageTitle>
           {!signInAvailable && <p className="notice" role="status">Sign-in is not available right now. You can use the rest of the site without an account.</p>}
-          {signInAvailable && !isLoaded && <p className="notice" role="status">Checking your account…</p>}
+          {signInAvailable && (
+            <>
+              <ClerkLoading><p className="notice" role="status">Checking your account…</p></ClerkLoading>
+              <ClerkFailed>
+                <div className="notice" role="alert">
+                  <p>We could not connect to the sign-in service. Please try again in a few minutes. You can use the rest of the site without an account.</p>
+                  <button type="button" className="button" onClick={() => window.location.reload()}>Try again</button>
+                </div>
+              </ClerkFailed>
+            </>
+          )}
           {isLoaded && !isSignedIn && (
             <>
               <div className="auth-switch" role="group" aria-label="Sign in or sign up">

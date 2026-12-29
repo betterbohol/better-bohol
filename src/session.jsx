@@ -10,7 +10,11 @@ const nobody = {}
 // Clerk's hooks and components fail outside its provider, so use these instead of Clerk's own.
 export const useSession = signInAvailable ? useAuth : () => nobody
 export const SignedIn = ({ children }) => signInAvailable && <Show when="signed-in">{children}</Show>
-export const SignedOut = ({ children }) => signInAvailable && <Show when="signed-out">{children}</Show>
+// Also shown while Clerk is loading or cannot be reached, so the Login button never goes missing.
+export const SignedOut = ({ children }) => {
+  const { isSignedIn } = useSession()
+  return signInAvailable && !isSignedIn && children
+}
 
 export function SessionProvider({ children }) {
   if (!signInAvailable) return children
