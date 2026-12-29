@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import PageTitle from '../components/PageTitle.jsx'
 import TopicList from '../components/TopicList.jsx'
@@ -11,6 +11,7 @@ export default function Services() {
 }
 
 function Directory() {
+  const searchInput = useRef(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -26,12 +27,18 @@ function Directory() {
     .filter(group => group.items.length)
   const count = groups.reduce((total, group) => total + group.items.length, 0)
 
+  function clearFilters() {
+    setQuery('')
+    setCategory('')
+    searchInput.current.focus()
+  }
+
   return (
     <>
       <PageTitle intro="Find where to go, what to bring and which official website to use.">Services</PageTitle>
       <div className="service-filters" role="search" aria-label="Services">
         <label>Search services
-          <input type="search" placeholder="Try birth certificate or passport" value={query} onChange={event => setQuery(event.target.value)} />
+          <input ref={searchInput} type="search" placeholder="Try birth certificate or passport" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
         <label>Category
           <select value={category} onChange={event => setCategory(event.target.value)}>
@@ -39,7 +46,9 @@ function Directory() {
             {serviceGroups.map(group => <option key={group.title}>{group.title}</option>)}
           </select>
         </label>
-        <button type="button" onClick={() => { setQuery(''); setCategory('') }}>Clear filters</button>
+        {(words.length > 0 || category) && (
+          <button type="button" onClick={clearFilters}>Clear filters</button>
+        )}
       </div>
       <h2 className="visually-hidden">Matching services</h2>
       <p role="status">{count ? `${count} service${count === 1 ? '' : 's'}` : 'No matching services. Try fewer words or clear the filters.'}</p>
