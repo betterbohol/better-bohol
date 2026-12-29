@@ -1,5 +1,5 @@
-import { useAuth } from '@clerk/react'
 import { useEffect, useState } from 'react'
+import { useSession } from './session.jsx'
 
 // Results are kept until the page is reloaded, so Back shows them at once
 // and returns to the same place. They are still refreshed each time.
@@ -9,7 +9,7 @@ const cache = new Map()
 // code is the HTTP error code, or 'offline' when there is no connection.
 export function useApi(url) {
   // Undefined until Clerk has loaded. Public data must not wait for that: Clerk can be slow, blocked or down.
-  const { getToken, isSignedIn } = useAuth()
+  const { getToken, isSignedIn } = useSession()
   const signedIn = Boolean(isSignedIn)
   const [state, setState] = useState({ url: null })
 

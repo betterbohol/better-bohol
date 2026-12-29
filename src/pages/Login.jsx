@@ -1,15 +1,16 @@
-import { useAuth, UserButton } from '@clerk/react'
+import { UserButton } from '@clerk/react'
 import { useState } from 'react'
 // "Bohol's Chocolate Hills" by Rogel Tura, CC0, from Wikimedia Commons.
 import photo from '../assets/chocolate-hills-1920.webp'
 import PageTitle from '../components/PageTitle.jsx'
 import SignInForm from '../components/SignInForm.jsx'
 import SignUpForm from '../components/SignUpForm.jsx'
+import { signInAvailable, useSession } from '../session.jsx'
 import { site } from '../site.js'
 
 export default function Login() {
   // Clerk loads in its own time; every state below gets an answer.
-  const { isLoaded, isSignedIn } = useAuth()
+  const { isLoaded, isSignedIn } = useSession()
   const [mode, setMode] = useState('sign-in')
   return (
     <>
@@ -23,7 +24,8 @@ export default function Login() {
         </div>
         <div className="login-main">
           <PageTitle intro="Sign in or create a free account with just your email. No password — we send a code instead.">Login</PageTitle>
-          {!isLoaded && <p className="notice" role="status">Checking your account…</p>}
+          {!signInAvailable && <p className="notice" role="status">Sign-in is not available right now. You can use the rest of the site without an account.</p>}
+          {signInAvailable && !isLoaded && <p className="notice" role="status">Checking your account…</p>}
           {isLoaded && !isSignedIn && (
             <>
               <div className="auth-switch" role="group" aria-label="Sign in or sign up">

@@ -1,8 +1,9 @@
-import { Show, UserButton } from '@clerk/react'
+import { UserButton } from '@clerk/react'
 import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.webp'
+import { SignedIn, SignedOut } from '../session.jsx'
 import { headerButton, menu, menuLinks, site } from '../site.js'
 import Accessibility from './Accessibility.jsx'
 import Clock from './Clock.jsx'
@@ -146,12 +147,12 @@ export default function Header() {
             </NavLink>
             {/* Small screens show the button here instead of in the bar. */}
             {!onLoginPage && (
-              <Show when="signed-out">
+              <SignedOut>
                 <Link translate="no" className="nav-item nav-button notranslate" to={headerButton.to}>
                   {headerButton.label}
                   <ArrowRight size="1rem" aria-hidden="true" />
                 </Link>
-              </Show>
+              </SignedOut>
             )}
           </nav>
           <div className="header-tools">
@@ -164,14 +165,14 @@ export default function Header() {
           <Weather />
           <Clock />
           {/* The signed-in user's avatar replaces the Login button. */}
-          <Show when="signed-in">
+          <SignedIn>
             <span className="header-account"><UserButton /></span>
-          </Show>
+          </SignedIn>
         </div>
         {!onLoginPage && (
-          <Show when="signed-out">
+          <SignedOut>
             <Link translate="no" className="button notranslate" to={headerButton.to}>{headerButton.label}</Link>
-          </Show>
+          </SignedOut>
         )}
       </div>
     </header>

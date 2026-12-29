@@ -51,7 +51,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. The site will not start until you paste your Clerk publishable key into `.env` (`VITE_CLERK_PUBLISHABLE_KEY`, see [Sign-in](#sign-in)). With the API not running, the site still opens, but news and weather are unavailable until you [run the backend](#backend).
+Open <http://localhost:3000>. Sign-in stays off until you paste your Clerk publishable key into `.env` (`VITE_CLERK_PUBLISHABLE_KEY`, see [Sign-in](#sign-in)). With the API not running, the site still opens, but news and weather are unavailable until you [run the backend](#backend).
 
 ### Commands
 
@@ -79,7 +79,7 @@ To run both, start the backend with `npm run dev` in its folder, then start the 
 
 [Clerk](https://clerk.com) handles accounts and passwords; this repository only shows its components. The header shows the **Login** button while signed out and the user's avatar once signed in; `/login` renders the sign-in page. Signed-in requests to the API carry the Clerk session as a bearer token, which the backend verifies.
 
-The site needs the publishable key to start. Set it in `.env`:
+The site needs the publishable key for sign-in. Without it, everything else still works. Set it in `.env`:
 
 | Variable | Description |
 | --- | --- |
@@ -133,7 +133,7 @@ The repository is already configured for [Vercel](https://vercel.com):
 
 1. Deploy the [backend](https://github.com/betterbohol/better-bohol-backend#deployment) first, as its own Vercel project at `api.betterbohol.org`.
 2. Import this repository into your Vercel account.
-3. In the Vercel project, set `VITE_CLERK_PUBLISHABLE_KEY` for Production and Preview, from the production Clerk instance. The key is baked in at build time, so set it before deploying.
+3. In the Vercel project, set `VITE_CLERK_PUBLISHABLE_KEY` for Production and Preview, from the production Clerk instance. The key is baked in at build time, so set it before deploying, and redeploy after changing it.
 4. Deploy.
 
 The footer shows the commit the site was built from, using Vercel's `VERCEL_GIT_COMMIT_SHA`. If it shows `dev` on the live site, turn on "Automatically expose System Environment Variables" in the Vercel project's settings.
