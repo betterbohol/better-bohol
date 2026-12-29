@@ -39,7 +39,6 @@ export const menuLinks = [
   { to: '/bohol/hotlines', label: 'Hotlines' },
   { to: '/contact', label: 'Contact' },
   { to: '/about#better-bohol', label: 'About us' },
-  { to: loginPath, label: 'Login' },
 ]
 
 export const headerButton = { to: loginPath, label: 'Login' }
