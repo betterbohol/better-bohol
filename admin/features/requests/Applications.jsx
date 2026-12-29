@@ -62,7 +62,7 @@ export default function Applications() {
       <PageHeader title="Applications" text="Working days are counted against the legal limit">
         <button type="button" className="btn primary" onClick={create}><Plus size={18} aria-hidden="true" />Record application</button>
       </PageHeader>
-      <p className="banner waiting"><strong>Not open to the public yet.</strong> This needs a partner office, secure sign-in and a privacy check first.</p>
+      <p className="banner waiting"><strong>Not open to the public yet.</strong> This needs a partner office, secure sign-in and a privacy check first. Do not enter real people's details here yet; use made-up names.</p>
       <DataList
         key={id || 'all'}
         label="Applications"

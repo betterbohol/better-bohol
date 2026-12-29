@@ -1,6 +1,6 @@
 # Better Bohol admin prototype
 
-A working frontend prototype of the staff admin. There is no backend: all data is sample data, kept in the browser that opens it.
+A working frontend prototype of the staff admin. It asks for a sign-in, but that sign-in is only a prototype gate, not real access control: anyone who can sign in gets the same demo people and roles. There is no backend: all data is sample data, kept in the browser that opens it. **Do not enter real people's personal details** (names, phone numbers, applications) anywhere in the admin yet.
 
 ## Run it
 
@@ -19,7 +19,7 @@ Without a Clerk key, the demo sign-in opens instead. Use any demo account on tha
 
 ## In production
 
-The admin is part of every build. `/admin` asks for a Clerk sign-in, but anyone can create an account, and everyone gets the same demo people and roles. Changes stay in that visitor's browser. Before the admin handles real data, the backend must check who is asking and what they may do.
+The admin is part of every build. `/admin` asks for a Clerk sign-in, but anyone can create an account, and everyone gets the same demo people and roles, so the sign-in does not limit who may open the admin. Changes stay in that visitor's browser. Do not enter real people's details yet. Before the admin handles real data, the backend must check who is asking and what they may do.
 
 ## Where things are
 

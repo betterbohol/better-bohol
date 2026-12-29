@@ -47,6 +47,7 @@ export default function Reports() {
       <PageHeader title="Reports" text="Work the oldest first">
         <button type="button" className="btn primary" onClick={create}><Plus size={18} aria-hidden="true" />Record a report</button>
       </PageHeader>
+      <p className="banner waiting"><strong>Prototype only.</strong> Do not enter real people's details here yet; use made-up names and numbers.</p>
       <DataList
         label="Reports"
         rows={reports.data}
