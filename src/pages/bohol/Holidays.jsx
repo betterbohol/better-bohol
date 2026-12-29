@@ -7,8 +7,9 @@ export default function Holidays() {
   return (
     <>
       <PageTitle intro="National holidays and the ones only Bohol has.">{`Holidays in ${holidayYear}`}</PageTitle>
-      <div className="table-scroll">
-        <table>
+      <p className="prose" id="holidays-scroll-hint">On smaller screens, scroll sideways to read all columns. If using a keyboard, focus the table area and use the arrow keys.</p>
+      <div className="table-scroll" role="region" aria-label="Holiday dates and types" aria-describedby="holidays-scroll-hint" tabIndex={0}>
+        <table className="min-w-[28rem]">
           <thead>
             <tr><th scope="col">Holiday</th><th scope="col">Date</th><th scope="col">Type</th></tr>
           </thead>
