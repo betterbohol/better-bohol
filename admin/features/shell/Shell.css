@@ -40,7 +40,10 @@
 }
 
 .adm [data-compact] td { padding-block: .25rem; }
-.adm [data-compact] td .help { display: none; }
+/* Notes that explain a problem or a missing button stay. */
+.adm [data-compact] td:not(.row-actions) .help, .adm [data-compact] .feed a + .help { display: none; }
+.adm [data-compact] :is(.feed, .rows) li { padding-block: .2rem; }
+.adm [data-compact] .rows .btn { min-height: 2.1rem; padding-block: .2rem; }
 .adm [data-compact] td .btn, .adm [data-compact] td .icon-btn { min-height: 2.1rem; }
 
 .adm .palette { width: min(38rem, calc(100vw - 2rem)); margin-top: 10vh; padding: 0; border: 1px solid var(--line); border-radius: .75rem; color: var(--text); }

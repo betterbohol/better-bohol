@@ -46,6 +46,12 @@ export function useUsers() {
       setForm(person ? structuredClone({ ...person, ...(person.pending || {}) }) : blank())
       window.scrollTo(0, 0)
     },
+    // Somebody with an account in Clerk: only their access is missing.
+    give: ({ name, email }) => {
+      action.setErrors({})
+      setForm({ ...blank(), name, email })
+      window.scrollTo(0, 0)
+    },
     close: () => setForm(null),
     set: key => value => setForm(current => ({ ...current, [key]: value })),
     // choice: '' follows the role, 'allow' or 'block' overrides it.

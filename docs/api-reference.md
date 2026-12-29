@@ -91,7 +91,7 @@ No sign-in. Answers can be cached. Only published content may ever appear here: 
 
 ## Admin addresses
 
-All **planned**, except `GET /api/me`. Each row is one function in [admin/core/services/](../admin/core/services/). `npm test` fails when a function is missing from this page.
+All **planned**, except `GET /api/me` and `GET /api/admin/users`. Each row is one function in [admin/core/services/](../admin/core/services/). `npm test` fails when a function is missing from this page.
 
 "Who" is the permission to check, from [admin/core/permissions.js](../admin/core/permissions.js). Paths start with `/api/admin`.
 
@@ -198,7 +198,7 @@ In `siteService.js`.
 
 | Function | Address | Send | Answer | Who |
 | --- | --- | --- | --- | --- |
-| `listUsers` | `GET /users` | | `{ items: [Person] }` | `users` |
+| `listUsers` | `GET /users` (Built, see below) | | `{ items: [Person] }` | `users` |
 | `invite` | `POST /users` | `{ name, email, role, office, duties, custom }` | `201`, `{ item: Person }` | `users` |
 | `setAccess` | `PATCH /users/:id/access` | `{ role, office, duties, custom }` | `{ item: Person }`, perhaps with `pending` | `users` |
 | `confirmAccess` | `POST /users/:id/access/confirm` | `{ accept }` | `{ item: Person }` | Super Admin, a second person |
@@ -209,6 +209,8 @@ In `siteService.js`.
 | `getSettings` | `GET /settings` | | `{ item: Settings }` | Any staff |
 | `saveSettings` | `PUT /settings` | `{ people, modules, retention }` | `{ item: Settings }` | `settings` |
 | `listActivity` | `GET /activity` | | `{ items: [Entry] }`, newest first | `activity` |
+
+The backend already has `GET /api/admin/users`. It answers `{ items, total }` with every account in Clerk: `id`, `full_name`, `username`, `email`, `two_step`, `banned`, `last_active_at` and `created_at`. Only people whose `role` in the backend's `users` table is `admin` get it. **Users and roles** joins it with the access given in the browser, in [people.js](../admin/core/people.js). Clerk's secret key stays on the server.
 
 `cannotManage` and `mustStay` explain in the browser why a button is missing. The server must refuse for the same reasons. The log is written by the server itself: there is no address to add, change or delete an entry. `deleteEverything` only clears the browser, and goes away.
 

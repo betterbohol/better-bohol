@@ -1,7 +1,9 @@
 // People, their roles, extra duties and custom permissions.
 import { CirclePause, CirclePlay, Ellipsis, Pencil, Plus, UserMinus } from 'lucide-react'
 import { ABOUT, DUTIES, OFFICES, ROLES, TOWNS } from '../../core/constants.js'
+import { useApi } from '../../../src/useApi.js'
 import { getDb } from '../../core/db.js'
+import { clerkProblem, joinPeople } from '../../core/people.js'
 import { describeUser, isAdministrator, isContentAbility, PERMISSIONS, roleAllows } from '../../core/permissions.js'
 import * as site from '../../core/services/siteService.js'
 import DataList from '../../shared/DataList.jsx'
@@ -14,17 +16,19 @@ import './manage.css'
 
 const options = map => Object.entries(map).map(([value, label]) => ({ value, label }))
 const explained = map => Object.entries(map).map(([value, label]) => ({ value, label: `${label}: ${ABOUT[value]}` }))
-const states = { active: ['good', 'Active'], invited: ['info', 'Invited'], paused: ['neutral', 'Paused'] }
+const states = { active: ['good', 'Active'], invited: ['info', 'Invited'], paused: ['neutral', 'Paused'], none: ['neutral', 'No access yet'] }
 
 export default function Users() {
   const me = useSession()
   const users = useQuery(site.listUsers)
+  const clerk = useApi('/api/admin/users')
   const form = useUsers()
   if (users.loading) return <Loading />
   if (users.error) return <Failure error={users.error} />
   // Administrators never get content, so there is nothing to choose.
   const choices = PERMISSIONS.filter(item => !(form.form && isAdministrator(form.form) && isContentAbility(item.key)))
   const groups = [...new Set(choices.map(item => item.group))]
+  const people = clerk.data ? joinPeople(users.data, clerk.data.items) : users.data
   const pending = users.data.filter(person => person.pending)
   const { idleDays } = getDb().settings.people
   const idle = person => person.lastActiveAt && Date.now() - new Date(person.lastActiveAt).getTime() > Number(idleDays) * 86400000
@@ -34,6 +38,14 @@ export default function Users() {
       <PageHeader title="Users and roles" text="Give a role, add duties, and change single permissions when needed">
         <button type="button" className="btn primary" onClick={() => form.open()}><Plus size={18} aria-hidden="true" />Invite person</button>
       </PageHeader>
+
+      {clerk.loading && <p className="help" role="status">Getting the accounts from Clerk…</p>}
+      {clerk.code && (
+        <div className="banner waiting" role="status">
+          <p><strong>The accounts in Clerk cannot be shown.</strong> {clerkProblem(clerk.code)} Below are only the people this browser knows.</p>
+          <button type="button" className="btn" onClick={clerk.retry}>Try again</button>
+        </div>
+      )}
 
       {pending.map(person => (
         <div className="banner waiting" key={person.id}>
@@ -94,17 +106,22 @@ export default function Users() {
 
       <DataList
         label="People"
-        rows={users.data}
+        rows={people}
+        tabs={clerk.data ? [
+          { key: 'clerk', label: 'Accounts in Clerk', filter: person => person.inClerk },
+          { key: 'invited', label: 'No account yet', filter: person => !person.inClerk },
+        ] : undefined}
         searchText={person => `${person.name} ${person.email} ${describeUser(person)}`}
         filters={[{ key: 'role', label: 'Role', options: options(ROLES), match: (person, value) => person.role === value }]}
         columns={[
           { key: 'name', label: 'Name', sort: person => person.name, render: person => <><strong>{person.name}</strong><span className="help">{person.email}</span></> },
-          { key: 'role', label: 'Access', sort: person => ROLES[person.role], render: person => <>{describeUser(person)}<span className="help">{person.office === 'all' ? 'All offices' : person.office}</span></> },
+          { key: 'role', label: 'Access', sort: person => ROLES[person.role] || '', render: person => (person.role ? <>{describeUser(person)}<span className="help">{person.office === 'all' ? 'All offices' : person.office}</span></> : 'None') },
           {
             key: 'status', label: 'Account', sort: person => person.status,
             render: person => (
               <>
                 <Badge dot tone={states[person.status][0]}>{states[person.status][1]}</Badge>
+                {person.banned && <Badge tone="problem">Blocked in Clerk</Badge>}
                 {!person.twoStep && <Badge tone="problem">No two-step sign-in</Badge>}
                 {idle(person) && <Badge tone="waiting">Not seen in {idleDays} days</Badge>}
               </>
@@ -114,6 +131,10 @@ export default function Users() {
           {
             key: 'actions', label: '', className: 'row-actions',
             render: person => {
+              if (person.status === 'none') {
+                if (!person.email) return <span className="help">Needs an email address in Clerk first</span>
+                return <button type="button" className="btn" onClick={() => form.give(person)}><Plus size={14} aria-hidden="true" />Give access<span className="visually-hidden"> to {person.name}</span></button>
+              }
               const reason = site.cannotManage(me, person)
               if (reason) return <span className="help">{reason}</span>
               const stays = site.mustStay(users.data, person)
