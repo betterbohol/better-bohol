@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mayShow, pauseUpdates, stopUpdates } from '../updatesMemory.js'
 
+const updatesOpen = false // Turn this on once there is a service to store addresses and send the emails.
+
 const randomDelay = () => (15 + Math.random() * 30) * 1000 // 15 to 45 seconds
 
 // Not while the visitor is typing, is in another tab, or is on a page where it would be in the way.
@@ -16,6 +18,7 @@ export default function UpdatesPopup() {
   const dialog = useRef(null)
 
   useEffect(() => {
+    if (!updatesOpen) return
     let timer
     const wait = () => { timer = setTimeout(tryToOpen, randomDelay()) }
     function tryToOpen() {
@@ -47,7 +50,6 @@ export default function UpdatesPopup() {
         </button>
         <h2 id="popup-title">Want to hear what’s happening in Bohol?</h2>
         <p id="popup-note">Email updates are not open yet. For now, read the <Link to="/news" onClick={close}>latest news</Link>.</p>
-        {/* Turn this on once there is a service to store addresses and send the emails. */}
         <form className="subscribe" aria-labelledby="popup-title" aria-describedby="popup-note">
           <fieldset disabled>
             <input type="email" placeholder="Your email address" aria-label="Your email address" />

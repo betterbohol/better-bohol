@@ -12,7 +12,6 @@ const sections = [
         <div><dt>Security checks</dt><dd>Only when needed</dd></div>
         <div><dt>Translation</dt><dd>Only if you choose another language</dd></div>
         <div><dt>Language and accessibility</dt><dd>Remembered in your browser</dd></div>
-        <div><dt>Email updates message</dt><dd>Remembered in your browser</dd></div>
         <div><dt>Visitor statistics</dt><dd>Not used</dd></div>
         <div><dt>Advertising</dt><dd>Not used</dd></div>
       </dl>
@@ -31,8 +30,7 @@ const sections = [
     body: (
       <>
         <p>Your browser saves the language you choose and your accessibility settings, such as text size, so that they stay the same on your next visit.</p>
-        <p>We sometimes show a message about email updates. So that it does not keep coming back, your browser saves the date it may appear again, 30 days later, or your choice not to see it again.</p>
-        <p>These are kept in your browser’s local storage. The date for the message goes in session storage if local storage is blocked. They are not cookies, do not identify you or your device, and are not sent to us. They stay until you clear this website’s data in your browser.</p>
+        <p>These are kept in your browser’s local storage. They are not cookies, do not identify you or your device, and are not sent to us. They stay until you clear this website’s data in your browser.</p>
       </>
     ),
   },
