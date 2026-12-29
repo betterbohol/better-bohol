@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test admin/tests/*.test.js"
+    "test": "node --test admin/tests/*.test.js .github/scripts/*.test.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.22.4",

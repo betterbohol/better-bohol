@@ -1,0 +1,16 @@
+# Reviews of pull requests from forks may not change labels. This only says that a review
+# happened. Triage then runs on its own and updates the labels.
+name: Review
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Triage updates the labels next."

@@ -169,8 +169,18 @@ To contribute code:
 
 1. Create a branch for your change and keep it focused.
 2. Follow the existing structure and reuse shared components.
-3. Check that `npm run lint` and `npm run build` pass.
+3. Check that `npm run lint`, `npm test` and `npm run build` pass.
 4. Open a pull request that explains what changed and why.
+
+### What happens by itself
+
+- **Take an issue:** comment `/assign` on it. Comment `/unassign` to give it back. You can hold 3 at a time.
+- **Pull requests** get labels for their area, size and type, and a reviewer. A title that starts with `fix:`, `feat:` or `docs:` sets the type.
+- **The status label** shows who is next: `needs review`, `changes requested` or `approved`. After you push the changes a reviewer asked for, they are asked again.
+- **New issues** get `needs triage` until someone adds a priority.
+- **Drafts** wait: nobody is asked until you mark them ready.
+
+Change the reviewers, areas and limits in [.github/triage.json](.github/triage.json).
 
 ## Principles
 

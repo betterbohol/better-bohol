@@ -1,0 +1,43 @@
+# Labels, reviewers and /assign. The rules are in .github/scripts/triage.mjs, the settings in .github/triage.json.
+name: Triage
+
+on:
+  # This event may change labels on pull requests from forks. It always uses the files on main,
+  # never those of the pull request. Never check out the pull request's code in this workflow.
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, converted_to_draft, synchronize, edited]
+  workflow_run: # After a review: see review.yml.
+    workflows: [Review]
+    types: [completed]
+  issues:
+    types: [opened, reopened, labeled, unlabeled]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '17 22 * * *' # Every day at 6:17 in the Philippines, for anything that was missed.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  triage:
+    # Skips ordinary comments, so that they do not start a computer.
+    if: github.event_name != 'issue_comment' || (!github.event.issue.pull_request && (contains(github.event.comment.body, '/assign') || contains(github.event.comment.body, '/unassign')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node .github/scripts/triage.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

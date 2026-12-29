@@ -1,0 +1,16 @@
+{
+  "reviewers": ["renjiexpongcol"],
+  "backupReviewers": ["juurisss", "Ralphyy9yy", "bunokent"],
+  "maxAssigned": 3,
+  "ignoreForSize": ["package-lock.json", "src/data/townBoundaries.json", "src/data/townProfiles.json"],
+  "areas": {
+    "area: public site": ["src/"],
+    "area: admin": ["admin/"],
+    "area: content": ["src/data/", "src/pages/Terms.jsx", "src/pages/Privacy.jsx", "src/pages/Cookies.jsx"],
+    "area: auth": ["src/session.jsx", "src/returnTo.js", "src/pages/Login.jsx", "admin/ClerkGate.jsx", "admin/LocalGate.jsx", "admin/core/services/authService.js"],
+    "area: design and accessibility": ["*.css", "docs/design-system/", "src/accessibility.js", "src/components/Accessibility.jsx"],
+    "area: testing": ["*.test.js", "*.test.mjs", "admin/tests/"],
+    "area: infrastructure": [".github/", "package.json", "vercel.json", "vite.config.js", "eslint.config.js"],
+    "documentation": ["*.md"]
+  }
+}
