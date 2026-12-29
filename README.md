@@ -106,6 +106,7 @@ Get it from the [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys), or cr
 │   ├── data/transparency.js  Entries in the Transparency menu and page
 │   ├── pages/            One component per page
 │   ├── App.jsx           Page routes
+│   ├── account.js        The signed-in person, as the backend knows them
 │   ├── accessibility.js  Choices in the accessibility menu, in a Zustand store
 │   ├── addressFilter.js  Keeps search words and filters in the address
 │   ├── translate.js      Languages and Google Translate

@@ -5,7 +5,9 @@ import {
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import logo from '../../../src/assets/logo.webp'
-import { signInAvailable, useAccountActions, useProfile } from '../../../src/session.jsx'
+import { useAccount } from '../../../src/account.js'
+import { errorFor } from '../../../src/data/errors.js'
+import { signInAvailable, useAccountActions, useProfile, useSession as useClerkSession } from '../../../src/session.jsx'
 import Menu from '../../shared/Menu.jsx'
 import Palette from './Palette.jsx'
 import { useShell } from './useShell.js'
@@ -22,6 +24,21 @@ function Shortcuts({ close }) {
       <dl className="shortcuts">{shortcuts.map(([key, text]) => <div key={key}><dt><kbd>{key}</kbd></dt><dd>{text}</dd></div>)}</dl>
       <div className="dialog-actions"><button type="button" className="btn" onClick={() => ref.current.close()}>Close</button></div>
     </dialog>
+  )
+}
+
+// The dashboard still works without the backend, so this only says that the account is not in it.
+function AccountNotice() {
+  const { code, clerkId, save } = useAccount()
+  const { getToken } = useClerkSession()
+  if (!code) return null
+  return (
+    <div className="banner problem" role="alert">
+      <p>{code === 409
+        ? 'Your account could not be saved: this email address already belongs to another account.'
+        : `Your account could not be saved. ${errorFor(code).text}`}</p>
+      {code !== 409 && <button type="button" className="btn" onClick={() => save(clerkId, getToken)}>Try again</button>}
+    </div>
   )
 }
 
@@ -94,6 +111,7 @@ export default function Shell() {
             <button type="button" className="btn" onClick={shell.toggleOffline}>Go back online</button>
           </div>
         )}
+        <AccountNotice />
         <Outlet />
       </main>
 

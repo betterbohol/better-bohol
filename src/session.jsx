@@ -1,4 +1,6 @@
 import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react'
+import { useEffect } from 'react'
+import { useAccount } from './account.js'
 
 // Set when the site is built. Without it the public site still works, but nobody can sign in.
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
@@ -18,6 +20,19 @@ const localization = {
   signUp: { start: { title: 'Create your account', subtitle: 'Enter your email and we will send you a code.' } },
 }
 
+// Tells the backend who signed in or registered, on whichever page that happens.
+function SaveAccount() {
+  const { isLoaded, userId, getToken } = useAuth()
+  useEffect(() => {
+    if (!isLoaded) return
+    const { save, clear } = useAccount.getState()
+    if (userId) save(userId, getToken)
+    else clear()
+    // getToken may be a new function on every render. Only a different person matters.
+  }, [isLoaded, userId])
+  return null
+}
+
 export function SessionProvider({ children }) {
   if (!signInAvailable) return children
   return (
@@ -28,6 +43,7 @@ export function SessionProvider({ children }) {
       // Brand blue and the site's font replace Clerk's defaults on every component.
       appearance={{ variables: { colorPrimary: '#003399', fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif" } }}
     >
+      <SaveAccount />
       {children}
     </ClerkProvider>
   )

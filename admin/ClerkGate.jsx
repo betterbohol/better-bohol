@@ -5,15 +5,8 @@ import { useEffect } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { loginUrl } from '../src/returnTo.js'
 import { useProfile, useSession as useClerkSession } from '../src/session.jsx'
-import { useApi } from '../src/useApi.js'
 import * as auth from './core/services/authService.js'
 import { useSession } from './shared/hooks.js'
-
-// The API adds the account to its database the first time this is asked.
-function SaveAccount() {
-  useApi('/api/me')
-  return null
-}
 
 export default function ClerkGate({ children }) {
   const { isLoaded, isSignedIn } = useClerkSession()
@@ -34,5 +27,5 @@ export default function ClerkGate({ children }) {
   // The login page explains when Clerk cannot be reached.
   if (!isLoaded) return <><p role="status">Loading admin…</p><ClerkFailed>{login}</ClerkFailed></>
   if (!isSignedIn) return login
-  return <><SaveAccount />{user && children}</>
+  return user && children
 }
