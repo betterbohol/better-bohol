@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ShareLinks from './ShareLinks.jsx'
 
 function ServiceDetails({ item }) {
   const { office = {}, extension } = item
@@ -28,7 +29,7 @@ function ServiceDetails({ item }) {
 }
 
 // Shows the groups from src/data/services.js, travel.js or transparency.js as cards.
-export default function TopicList({ groups }) {
+export default function TopicList({ groups, shareServices = false }) {
   return groups.map(group => (
     <section key={group.title}>
       <h2>{group.title}</h2>
@@ -39,6 +40,7 @@ export default function TopicList({ groups }) {
             <p>{item.more ?? item.text}</p>
             <ServiceDetails item={item} />
             {item.url && <p><a href={item.url}>{item.source}</a></p>}
+            {shareServices && <ShareLinks title={item.label} path={`/services#${item.id}`} />}
           </li>
         ))}
       </ul>

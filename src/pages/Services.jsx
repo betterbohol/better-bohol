@@ -54,7 +54,7 @@ function Directory() {
       </div>
       <h2 className="visually-hidden">Matching services</h2>
       <p role="status">{count ? `${count} service${count === 1 ? '' : 's'}` : 'No matching services. Try fewer words or clear the filters.'}</p>
-      <TopicList groups={groups} />
+      <TopicList groups={groups} shareServices />
     </>
   )
 }

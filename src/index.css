@@ -58,8 +58,8 @@ time { color: var(--muted); font-size: .9rem; }
 :is(.button, .hero-button, .search-form button):hover { border-color: var(--brand-dark); background: var(--brand-dark); }
 :is(.button, .hero-button, .search-form button):active { border-color: #071a33; background: #071a33; }
 /* Buttons for smaller choices, such as Reset and Clear filters. */
-.accessibility-reset, .legal-print, .service-filters button { min-height: 2.75rem; padding: .5rem 1.15rem; border: 1px solid var(--control-line); border-radius: var(--control-radius); background: #fff; box-shadow: var(--control-shadow); color: var(--brand-dark); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; transition: background-color .15s, border-color .15s; }
-:is(.accessibility-reset, .legal-print, .service-filters button):hover { border-color: var(--brand); background: var(--surface); }
+.accessibility-reset, .legal-print, .share-links button, .service-filters button { min-height: 2.75rem; padding: .5rem 1.15rem; border: 1px solid var(--control-line); border-radius: var(--control-radius); background: #fff; box-shadow: var(--control-shadow); color: var(--brand-dark); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; transition: background-color .15s, border-color .15s; }
+:is(.accessibility-reset, .legal-print, .share-links button, .service-filters button):hover { border-color: var(--brand); background: var(--surface); }
 /* Fields. Some have an icon, so the box around the icon and the input gets the border. */
 .search-form, .sitemap-search label, .directory-search label, .legal-search, .town-search input, .service-filters :is(input, select) { border: 1px solid var(--control-line); border-radius: var(--control-radius); background: #fff; box-shadow: var(--control-shadow); font-size: .9375rem; transition: border-color .15s; }
 :is(.search-form, .sitemap-search label, .directory-search label, .legal-search, .town-search input, .service-filters :is(input, select)):is(:hover, :focus-within) { border-color: var(--text); }
@@ -266,6 +266,12 @@ main:has(> :is(.hero, .page-band)) { max-width: none; padding-top: 0; padding-in
   .login-photo { display: none; }
 }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
+.share-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.share-links button { display: inline-flex; align-items: center; gap: .45rem; padding-inline: .85rem; }
+.share-links [role="status"] { font-size: .875rem; font-weight: 600; }
+.share-links input { width: 100%; min-width: 0; padding: .5rem; font: inherit; }
+.cards li:target { outline: 2px solid var(--brand); outline-offset: 2px; }
+
 .article-body { max-width: 42rem; margin-block: 1.5rem; white-space: pre-line; overflow-wrap: anywhere; }
 .prose { max-width: 52rem; }
 .timeline { max-width: 52rem; margin: 2rem 0 0; padding: 0; list-style: none; }
@@ -559,7 +565,7 @@ main:has(> .town-related) { padding-bottom: 0; }
 
 /* Printing leaves only the document, with every section. */
 @media print {
-  .site-header, .site-footer, .updates-popup, .skip-link, .legal-print, .legal-contents, .legal-contents-small, .legal-related { display: none; }
+  .site-header, .site-footer, .updates-popup, .skip-link, .share-links, .legal-print, .legal-contents, .legal-contents-small, .legal-related { display: none; }
   #root:has(.legal) { background: none; }
   .legal-layout { display: block; }
   .legal section[hidden] { display: block; }
