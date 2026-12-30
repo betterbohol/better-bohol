@@ -38,7 +38,7 @@ See [ROADMAP.md](ROADMAP.md) for the full rationale, vision, mission, objectives
 | [Node.js 24](https://nodejs.org) | JavaScript runtime |
 | [Vercel](https://vercel.com) | Hosting |
 
-The API uses Express and PostgreSQL. See [Backend](#backend).
+The API is a separate project. See [Backend](#backend).
 
 ## Getting started
 
@@ -52,7 +52,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. Sign-in stays off until you paste your Clerk publishable key into `.env` (`VITE_CLERK_PUBLISHABLE_KEY`, see [Sign-in](#sign-in)). With the API not running, the site still opens, but news and weather are unavailable until you [run the backend](#backend).
+Open <http://localhost:3000>. Sign-in stays off until you paste your Clerk publishable key into `.env` (`VITE_CLERK_PUBLISHABLE_KEY`, see [Sign-in](#sign-in)). With the API not running, the site still opens, but the weather is unavailable until you [run the backend](#backend). News is not connected yet, see [Backend](#backend).
 
 ### Commands
 
@@ -62,10 +62,13 @@ Open <http://localhost:3000>. Sign-in stays off until you paste your Clerk publi
 | `npm run build` | Build the site for production |
 | `npm run preview` | Run the built site on your computer |
 | `npm run lint` | Check the code for problems |
+| `npm test` | Test the dashboard's workflow and permission rules, and the issue and pull request scripts |
 
 ## Backend
 
-This repository is the website. The API and database are in [better-bohol-backend](https://github.com/betterbohol/better-bohol-backend), including how to publish news.
+This repository is the website. The API and database are in [better-bohol-backend](https://github.com/betterbohol/better-bohol-backend).
+
+The weather already comes from the backend. News does not yet: the pages are ready, but the backend has no address for them. The [API guide](docs/api.md) shows what is connected.
 
 The site always asks for data at `/api` on its own address, and that request is passed on to the backend:
 
@@ -110,6 +113,8 @@ Get it from the [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys), or cr
 │   ├── addressFilter.js  Keeps search words and filters in the address
 │   ├── translate.js      Languages and Google Translate
 │   ├── index.css         Global styles
+│   ├── returnTo.js       Where people go after signing in
+│   ├── session.jsx       Clerk sign-in, and what the site does without a key
 │   ├── site.js           Site name, contact details, menu, and footer links
 │   └── useApi.js         Loads data from the API, carrying the Clerk session when signed in
 ├── vercel.json           Page addresses and the address of the API

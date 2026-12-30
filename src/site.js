@@ -13,7 +13,7 @@ export const site = {
   place: 'Bohol, Philippines',
   email: 'info@betterbohol.org', // shown in the footer
   phone: '', // shown in the footer once filled in
-  weatherPlace: 'Tagbilaran, Bohol', // the location is set in the backend, in server/weatherRoutes.js
+  weatherPlace: 'Tagbilaran, Bohol', // only the name: the location is set in the backend
 }
 
 // Shown on the Contact page. The legal pages use privacy and legal. SECURITY.md repeats security.
