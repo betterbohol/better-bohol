@@ -15,7 +15,7 @@ function useStored(key, initial) {
   })
   return [value, next => {
     setValue(next)
-    window.localStorage.setItem(key, JSON.stringify(next))
+    try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* storage blocked; keep the choice for this session only */ }
   }]
 }
 
