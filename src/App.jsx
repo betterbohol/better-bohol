@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import ErrorPage from './components/ErrorPage.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'; import ErrorPage from './components/ErrorPage.jsx'
 import Layout from './components/Layout.jsx'
 import About from './pages/About.jsx'
 import Article from './pages/Article.jsx'
@@ -34,7 +34,7 @@ const Town = lazy(() => import('./pages/bohol/Town.jsx'))
 
 export default function App() {
   return (
-    <Routes>
+    <ErrorBoundary><Routes>
       <Route path="admin/*" element={<Suspense fallback={<p role="status">Loading admin…</p>}><AdminApp /></Suspense>} />
       <Route path={loginPath} element={<Login />} />
       {/* The old address, for bookmarks and links. */}
@@ -65,6 +65,6 @@ export default function App() {
         <Route path="legal/cookies" element={<Cookies />} />
         <Route path="*" element={<ErrorPage code={404} />} />
       </Route>
-    </Routes>
+    </Routes></ErrorBoundary>
   )
 }
