@@ -3,19 +3,19 @@ import { holidays, holidayYear } from '../../data/bohol.js'
 
 const format = new Intl.DateTimeFormat('en-PH', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Asia/Manila' })
 
-export default function Holidays() {
+export default function Holidays() { const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date()); const next = holidays.find(holiday => holiday.date >= today);
   return (
     <>
       <PageTitle intro="National holidays and the ones only Bohol has.">{`Holidays in ${holidayYear}`}</PageTitle>
-      <div className="table-scroll">
+      {next && <p className="notice">Next holiday: {next.name} on {format.format(new Date(next.date))}.</p>} <div className="table-scroll">
         <table>
           <thead>
             <tr><th scope="col">Holiday</th><th scope="col">Date</th><th scope="col">Type</th></tr>
           </thead>
           <tbody>
             {holidays.map(holiday => (
-              <tr key={holiday.date}>
-                <th scope="row">{holiday.name}</th>
+              <tr key={holiday.date} className={holiday.date < today ? 'past-holiday' : holiday === next ? 'next-holiday' : undefined} aria-current={holiday === next ? 'true' : undefined}>
+                <th scope="row">{holiday.name}{holiday === next ? ' (next)' : holiday.date < today ? ' (past)' : ''}</th>
                 <td>{format.format(new Date(holiday.date))}</td>
                 <td>{holiday.type}</td>
               </tr>
