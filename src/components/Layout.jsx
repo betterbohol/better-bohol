@@ -7,7 +7,7 @@ import TranslationNote from './TranslationNote.jsx'
 import UpdatesPopup from './UpdatesPopup.jsx'
 
 export default function Layout() {
-  const { hash, key } = useLocation()
+  const { hash, key, pathname } = useLocation()
   const navigation = useNavigationType()
   const main = useRef(null)
 
@@ -26,7 +26,7 @@ export default function Layout() {
       <Header />
       <TranslationNote />
       <main ref={main} id="main" className="container" tabIndex={-1}>
-        <ErrorBoundary key={key}>
+        <ErrorBoundary key={pathname}>
           <Outlet />
         </ErrorBoundary>
       </main>
