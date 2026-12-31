@@ -6,7 +6,7 @@
 
 Better Bohol is an independent civic technology project for the Province of Bohol, Philippines. It aims to make public information and services easier to find, support transparency, and give citizens more ways to take part.
 
-[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Sign-in](#sign-in) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](#contributing)
+[Roadmap](ROADMAP.md) · [Getting started](#getting-started) · [Backend](#backend) · [Sign-in](#sign-in) · [Project structure](#project-structure) · [Deployment](#deployment) · [Contributing](CONTRIBUTING.md)
 
 > [!NOTE]
 > The project is in early development. The Services page covers selected Provincial Capitol services.
