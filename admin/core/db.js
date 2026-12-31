@@ -43,8 +43,8 @@ export const memoryStorage = () => {
   return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)), removeItem: key => map.delete(key) }
 }
 
-const env = {
-  storage: typeof window === 'undefined' ? memoryStorage() : window.localStorage,
+const safeStorage = () => { try { const store = window.localStorage; store.setItem('__bb_probe', '1'); store.removeItem('__bb_probe'); return store } catch { return memoryStorage() } } const env = {
+  storage: typeof window === 'undefined' ? memoryStorage() : safeStorage(),
   latency: 120,
   now: () => Date.now(),
   offline: false,
