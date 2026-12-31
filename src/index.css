@@ -653,7 +653,7 @@ body > .skiptranslate { display: none; }
 main, .translation-note, .site-footer, .popup-box, .dropdown-panel { zoom: var(--zoom, 1); }
 
 /* Lets long words break when large text meets a small screen. */
-[data-text] :is(.site-footer a, th, td) { overflow-wrap: anywhere; }
+[data-text] .site-footer a { overflow-wrap: anywhere; } [data-text] :is(th, td) { overflow-wrap: break-word; }
 
 [data-contrast] { --brand: #001f66; --brand-dark: #001a4d; --text: #000; --muted: #000; --line: #000; --surface: #fff; }
 [data-contrast] :is(.nav-item, .weather-place, .weather-now, .clock-label, .clock-now) { color: #000; }
