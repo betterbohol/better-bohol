@@ -281,7 +281,7 @@ iframe.map { padding: 0; }
 .table-scroll { margin: 1.5rem 0; overflow-x: auto; }
 .table-scroll table { width: 100%; border-collapse: collapse; }
 .table-scroll th, .table-scroll td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.table-scroll thead th { background: var(--surface); }
+.table-scroll thead th { background: var(--surface); } .table-scroll :is(th, td):first-child { position: sticky; left: 0; background: #fff; }
 .table-scroll th { color: var(--brand-dark); font-weight: 600; }
 .weather-card { display: flex; align-items: center; gap: 1.5rem; width: fit-content; max-width: 100%; margin: 1.5rem 0; padding: 1.5rem 2rem; border-radius: .75rem; background: var(--surface); }
 .weather-card svg { flex: none; color: #2f80c9; }
