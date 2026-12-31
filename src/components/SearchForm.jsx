@@ -14,7 +14,7 @@ export default function SearchForm({ defaultValue = '' }) {
   return (
     <form className="search-form" role="search" action="/search" onSubmit={submit}>
       <Search size="1.25rem" aria-hidden="true" />
-      <input type="search" name="q" placeholder="Search pages, services and news" aria-label="Search pages, services and news" autoComplete="off" defaultValue={defaultValue} />
+      <input type="search" name="q" placeholder="Search" aria-label="Search pages, services and news" autoComplete="off" defaultValue={defaultValue} />
       <button type="submit">Search <ArrowRight size="1rem" aria-hidden="true" /></button>
     </form>
   )
