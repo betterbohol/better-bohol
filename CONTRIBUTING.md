@@ -5,7 +5,7 @@ Thanks for helping improve Better Bohol. Small, focused changes are welcome.
 ## Claiming an issue
 
 1. Pick an open issue that is not assigned and has no linked pull request.
-2. Comment on the issue saying you would like to take it, so two people do not work on the same fix.
+2. Comment /assign on the issue to claim it. Please hold at most three issues at a time.
 3. If you stop working on it, leave a comment so someone else can pick it up.
 
 ## Setting up
@@ -13,11 +13,11 @@ Thanks for helping improve Better Bohol. Small, focused changes are welcome.
 You need Node.js 24 or newer.
 
 ```bash
-npm ci
+npm install
 npm run dev
 ```
 
-The site runs at http://localhost:5173. Most pages work without any accounts or keys. See the README for the optional environment variables.
+The site runs at http://localhost:3000. Most pages work without any accounts or keys. See the README for the optional environment variables.
 
 ## Making a change
 
