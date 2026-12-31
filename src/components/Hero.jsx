@@ -34,7 +34,7 @@ export default function Hero() {
           </ul>
         </nav>
         <div className="hero-buttons">
-          <Link className="hero-button" href="tel:911">Emergency: 911</a> <Link className="button" to="/services">Browse services <ArrowRight size="1rem" aria-hidden="true" /></Link>
+          <a className="button" href="tel:911">Emergency: 911</a> <Link className="hero-button" to="/services">Browse services <ArrowRight size="1rem" aria-hidden="true" /></Link>
           <a className="hero-button outline" href={reportProblem}><Info size="1rem" aria-hidden="true" /> Report a problem</a>
         </div>
       </div>
