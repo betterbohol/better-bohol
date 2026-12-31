@@ -30,7 +30,7 @@ export function useQuery(load, deps = []) {
       error => alive && setState({ key, error }),
     )
     return () => { alive = false }
-    // load is a new function on every render, so deps says when to run it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is recreated each render; the deps key controls when to reload.
   }, [revision, key, attempt])
 
   if (state.key !== key) return { loading: true, retry, replace }

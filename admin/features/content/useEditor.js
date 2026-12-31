@@ -66,7 +66,7 @@ export function useEditor({ type, record, copy, media, user }) {
   const newer = Boolean(record && record.revision > revision)
   useEffect(() => {
     if (newer && !dirty) adopt(record)
-  }, [record?.revision])
+  }, [newer, dirty, record])
 
   // Keep unsaved work on this device, so a refresh or lost signal does not lose it.
   useEffect(() => {
@@ -186,6 +186,7 @@ export function useEditor({ type, record, copy, media, user }) {
       else blocker.reset()
     })
     // The location too: a second try right after the first can go from blocked to blocked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Capture the save, blocker and recovery key once per blocked destination to avoid repeated prompts.
   }, [blocker.state, blocker.location?.key])
 
   const fields = fieldsFor(type)

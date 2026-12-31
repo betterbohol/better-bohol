@@ -41,7 +41,7 @@ export function useApi(url) {
     }
     load()
     return () => controller.abort()
-  }, [url, signedIn, attempt])
+  }, [url, signedIn, attempt, getToken])
 
   // A result for an earlier address counts as still loading.
   if (state.url === url) return { ...state, loading: false, retry }

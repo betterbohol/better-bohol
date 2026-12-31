@@ -44,7 +44,7 @@ export default function DashboardEditor({ saved, widgets, live, save, reset, can
     if (blocker.state !== 'blocked') return
     ask({ title: 'Leave without saving?', text: 'Your changes to the dashboard are not saved.', confirm: 'Leave', cancel: 'Keep editing', danger: true })
       .then(sure => (sure ? blocker.proceed() : blocker.reset()))
-  }, [blocker.state, blocker.location?.key])
+  }, [ask, blocker])
   useEffect(() => {
     if (!dirty) return
     const warn = event => event.preventDefault()
