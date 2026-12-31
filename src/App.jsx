@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import ErrorPage from './components/ErrorPage.jsx'
 import Layout from './components/Layout.jsx'
 import About from './pages/About.jsx'
@@ -32,13 +32,13 @@ const AdminApp = lazy(() => import('../admin/AdminApp.jsx'))
 // Loaded only when opened, because it brings the figures of every barangay.
 const Town = lazy(() => import('./pages/bohol/Town.jsx'))
 
-export default function App() {
+function LoginRedirect() { const { search } = useLocation(); return <Navigate to={{ pathname: loginPath, search }} replace /> } export default function App() {
   return (
     <Routes>
       <Route path="admin/*" element={<Suspense fallback={<p role="status">Loading admin…</p>}><AdminApp /></Suspense>} />
       <Route path={loginPath} element={<Login />} />
       {/* The old address, for bookmarks and links. */}
-      <Route path="login" element={<Navigate to={loginPath} replace />} />
+      <Route path="login" element={<LoginRedirect />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
