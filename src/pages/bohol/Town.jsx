@@ -1,16 +1,17 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ErrorPage from '../../components/ErrorPage.jsx'
 import { totals, towns } from '../../data/province.js'
 import profiles from '../../data/townProfiles.json'
 import { travelGroups } from '../../data/travel.js'
 import { formatDate } from '../../formatDate.js'
+import { lazyFile } from '../../newRelease.js'
 import { reportProblem, site } from '../../site.js'
 import { allTowns } from '../../towns.js'
 import { useApi } from '../../useApi.js'
 
-const TownMap = lazy(() => import('../../components/TownMap.jsx'))
+const TownMap = lazyFile(() => import('../../components/TownMap.jsx'))
 
 const number = new Intl.NumberFormat('en-PH')
 const signed = new Intl.NumberFormat('en-PH', { signDisplay: 'exceptZero' })

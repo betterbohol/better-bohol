@@ -2,13 +2,13 @@
 import {
   Activity, Bell, CalendarDays, ChartColumn, ClipboardCheck, FilePen, Gauge, HeartPulse, LayoutGrid, ListTodo, ScrollText, Send, Target, Users, Zap,
 } from 'lucide-react'
-import { lazy } from 'react'
+import { lazyFile } from '../../../src/newRelease.js'
 import { ListWidget, Publishing } from './widgets/Lists.jsx'
 import { Actions, Overview, People, Performance } from './widgets/Numbers.jsx'
 
 // Loaded when somebody has them on their dashboard.
-const Chart = lazy(() => import('./widgets/Chart.jsx'))
-const System = lazy(() => import('./widgets/System.jsx'))
+const Chart = lazyFile(() => import('./widgets/Chart.jsx'))
+const System = lazyFile(() => import('./widgets/System.jsx'))
 
 const feed = (icon, empty) => ({ icon, Body: ListWidget, empty })
 

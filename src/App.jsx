@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import ErrorPage from './components/ErrorPage.jsx'
 import Layout from './components/Layout.jsx'
+import { lazyFile } from './newRelease.js'
 import About from './pages/About.jsx'
 import Article from './pages/Article.jsx'
 import BoholMap from './pages/bohol/BoholMap.jsx'
@@ -27,10 +28,10 @@ import Travel from './pages/Travel.jsx'
 import { loginPath } from './site.js'
 
 // The admin opens for anyone who signs in. What they write stays in their own browser until the API can save it.
-const AdminApp = lazy(() => import('../admin/AdminApp.jsx'))
+const AdminApp = lazyFile(() => import('../admin/AdminApp.jsx'))
 
 // Loaded only when opened, because it brings the figures of every barangay.
-const Town = lazy(() => import('./pages/bohol/Town.jsx'))
+const Town = lazyFile(() => import('./pages/bohol/Town.jsx'))
 
 function LoginRedirect() { const { search } = useLocation(); return <Navigate to={{ pathname: loginPath, search }} replace /> } export default function App() {
   return (

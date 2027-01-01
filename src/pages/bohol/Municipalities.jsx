@@ -1,11 +1,12 @@
 import { Building2, Map, MapPin, Search } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAddressFilter } from '../../addressFilter.js'
+import { lazyFile } from '../../newRelease.js'
 import { site } from '../../site.js'
 import { allTowns } from '../../towns.js'
 
-const TownMap = lazy(() => import('../../components/TownMap.jsx'))
+const TownMap = lazyFile(() => import('../../components/TownMap.jsx'))
 
 const layerNames = [
   { key: 'borders', label: 'Town borders' },
