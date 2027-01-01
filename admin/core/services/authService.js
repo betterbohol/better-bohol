@@ -1,6 +1,7 @@
 // Who is using the admin. Clerk signs people in: see ClerkGate. This only tells the rest of the
 // admin who that is, and what they may do. The backend will answer that instead: see docs/api.md.
 import { commit, getDb, nowIso, reset, ServiceError } from '../db.js'
+import { removeDrafts } from '../drafts.js'
 import { can, whoCan } from '../permissions.js'
 
 let userId = '' // Set on every page load, from the Clerk session.
@@ -40,4 +41,5 @@ export function requireUser(ability, record) {
 // Not a future API call: it only clears this browser.
 export function deleteEverything() {
   reset([owner(requireUser('settings'))])
+  removeDrafts()
 }

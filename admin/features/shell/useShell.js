@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useAccountActions } from '../../../src/session.jsx'
 import { getDb, isSimulatingOffline, setOffline } from '../../core/db.js'
-import { useDb, useSession } from '../../shared/hooks.js'
+import { countDrafts, DRAFT_DAYS, removeDrafts, stopKeeping } from '../../core/drafts.js'
+import { useDb, useFeedback, useSession } from '../../shared/hooks.js'
 import { createActions, navigation } from './nav.js'
 
 // Layout choices are kept on this device.
@@ -23,6 +25,8 @@ export function useShell() {
   useDb()
   const user = useSession()
   const db = getDb()
+  const clerk = useAccountActions()
+  const { ask, toast } = useFeedback()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -72,8 +76,32 @@ export function useShell() {
     if (open) document.querySelector('.side a')?.focus()
   }, [open])
 
+  async function signOut() {
+    const { own, all } = countDrafts(user.id)
+    const choice = own ? await ask({
+      title: 'Keep your unsaved text?',
+      text: `This browser keeps what you wrote and did not save. Other people who use this computer could read it. Text you keep is removed after ${DRAFT_DAYS} days.${all > own ? ' Removing it now also removes the unsaved text of other people here.' : ''}`,
+      choices: [
+        { value: 'stay', label: 'Stay signed in' },
+        { value: 'remove', label: 'Remove it and sign out', tone: 'danger' },
+        { value: 'keep', label: 'Keep it and sign out', tone: 'primary' },
+      ],
+    }) : 'keep'
+    if (!['keep', 'remove'].includes(choice)) return
+    if (choice === 'remove') {
+      stopKeeping(true)
+      removeDrafts()
+    }
+    try {
+      await clerk.signOut({ redirectUrl: '/' })
+    } catch {
+      stopKeeping(false)
+      toast('You are still signed in. Try to sign out again.', 'problem')
+    }
+  }
+
   return {
-    user, main, menu, open, searching, setSearching, helping, setHelping, rail, compact, closed,
+    signOut, user, main, menu, open, searching, setSearching, helping, setHelping, rail, compact, closed,
     nav: navigation(user, db),
     create: createActions(user, db),
     offline: isSimulatingOffline(),

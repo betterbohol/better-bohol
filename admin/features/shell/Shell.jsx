@@ -55,7 +55,7 @@ export default function Shell() {
               import.meta.env.DEV && { label: 'Pretend to be offline', icon: WifiOff, checked: shell.offline, onSelect: shell.toggleOffline },
               { label: 'Keyboard shortcuts', icon: Keyboard, onSelect: () => shell.setHelping(true) },
             ],
-            [signInAvailable && { label: 'Sign out', icon: LogOut, onSelect: () => clerk.signOut({ redirectUrl: '/' }) }],
+            [signInAvailable && { label: 'Sign out', icon: LogOut, onSelect: shell.signOut }],
           ]}
         />
       </header>

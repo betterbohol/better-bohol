@@ -17,3 +17,12 @@ export function write(key, value) {
     return false
   }
 }
+
+// The names of everything saved that starts with this text.
+export function keys(start) {
+  try {
+    return Object.keys(localStorage).filter(key => key.startsWith(start))
+  } catch {
+    return []
+  }
+}

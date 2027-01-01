@@ -2,28 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker, useNavigate, useSearchParams } from 'react-router-dom'
 import { emptyData, fieldsFor, validate } from '../../core/contentTypes.js'
+import { clearDraft, draftKey, keepDraft, keepsDrafts, readDraft } from '../../core/drafts.js'
 import * as content from '../../core/services/contentService.js'
 import { useAction, useFeedback } from '../../shared/hooks.js'
 import { useRecordActions } from './useRecordActions.js'
-
-const draftStore = {
-  read(key) {
-    try {
-      return JSON.parse(window.localStorage.getItem(key))
-    } catch {
-      return null
-    }
-  },
-  // The revision tells whether someone else saved after this text was kept.
-  write(key, data, revision) {
-    try {
-      window.localStorage.setItem(key, JSON.stringify({ data, revision, at: Date.now() }))
-    } catch {
-      // Out of space: the unsaved-changes warning still protects the work.
-    }
-  },
-  clear: key => window.localStorage.removeItem(key),
-}
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -49,10 +31,10 @@ export function useEditor({ type, record, copy, media, user }) {
   const leaving = useRef(false)
   const latest = useRef(data)
   useEffect(() => { latest.current = data })
-  const recoveryKeyFor = id => `bb-admin-recovery-${user.id}-${type}-${id}`
+  const recoveryKeyFor = id => draftKey(user.id, type, id)
   const recoveryKey = recoveryKeyFor(record?.id || 'new')
   const [recovery, setRecovery] = useState(() => {
-    const saved = draftStore.read(recoveryKey)
+    const saved = readDraft(recoveryKey)
     return saved && JSON.stringify(saved.data) !== baseline ? saved : null
   })
 
@@ -71,8 +53,12 @@ export function useEditor({ type, record, copy, media, user }) {
   // Keep unsaved work on this device, so a refresh or lost signal does not lose it.
   useEffect(() => {
     if (!dirty) return
-    const keep = () => draftStore.write(recoveryKey, data, revision)
-    const warn = event => { keep(); event.preventDefault() }
+    const keep = () => keepDraft(recoveryKey, data, revision)
+    const warn = event => {
+      if (!keepsDrafts()) return // They chose to remove it.
+      keep()
+      event.preventDefault()
+    }
     const timer = setTimeout(keep, 500)
     window.addEventListener('beforeunload', warn)
     return () => {
@@ -86,7 +72,7 @@ export function useEditor({ type, record, copy, media, user }) {
   // Takes over the saved copy, but keeps the fields that were typed in while it was being saved.
   // sent is the text that was given to be saved.
   const finishSave = (saved, sent) => {
-    draftStore.clear(recoveryKey)
+    clearDraft(recoveryKey)
     setRecovery(null)
     adopt(saved)
     const typed = Object.entries(latest.current).filter(([key, value]) => !same(value, sent[key]))
@@ -94,7 +80,7 @@ export function useEditor({ type, record, copy, media, user }) {
     const next = { ...structuredClone(saved.data), ...Object.fromEntries(typed) }
     setData(next)
     // A new item opens in a fresh editor, which offers this text back.
-    if (!record) draftStore.write(recoveryKeyFor(saved.id), next, saved.revision)
+    if (!record) keepDraft(recoveryKeyFor(saved.id), next, saved.revision)
   }
 
   const open = id => {
@@ -141,14 +127,14 @@ export function useEditor({ type, record, copy, media, user }) {
       const sure = await ask({ title: 'Discard unsaved changes?', text: 'Save your draft first if you want to keep them.', confirm: 'Discard and continue', danger: true })
       if (!sure) return
       adopt(record)
-      draftStore.clear(recoveryKey)
+      clearDraft(recoveryKey)
     }
     const removes = ['remove', 'confirmDelete'].includes(name)
     if (removes) leaving.current = true
     const result = await actions[name](record)
     if (!result) leaving.current = false
     else if (removes) {
-      draftStore.clear(recoveryKey)
+      clearDraft(recoveryKey)
       navigate(`/admin/${type}`, { replace: true })
     } else if (result.data) adopt(result)
   }
@@ -180,7 +166,7 @@ export function useEditor({ type, record, copy, media, user }) {
       ],
     }).then(async choice => {
       if (choice === 'leave') {
-        draftStore.clear(recoveryKey)
+        clearDraft(recoveryKey)
         blocker.proceed()
       } else if (choice === 'save' && await save({ stay: true })) blocker.proceed()
       else blocker.reset()
@@ -209,8 +195,8 @@ export function useEditor({ type, record, copy, media, user }) {
       if (record) setRevision(recovery.revision ?? 0)
       setRecovery(null)
     },
-    discardRecovery: () => { draftStore.clear(recoveryKey); setRecovery(null) },
-    takeTheirs: () => { adopt(record); draftStore.clear(recoveryKey) },
+    discardRecovery: () => { clearDraft(recoveryKey); setRecovery(null) },
+    takeTheirs: () => { adopt(record); clearDraft(recoveryKey) },
     keepMine: () => setRevision(record.revision),
   }
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { DRAFT_DAYS } from '../../admin/core/drafts.js'
 import EmailLink from '../components/EmailLink.jsx'
 import LegalPage from '../components/LegalPage.jsx'
 import { emails, site } from '../site.js'
@@ -32,7 +33,8 @@ const sections = [
       <>
         <p>Your browser saves the language you choose and your accessibility settings, such as text size, so that they stay the same on your next visit.</p>
         <p>These are kept in your browser’s local storage. They are not cookies, do not identify you or your device, and are not sent to us. They stay until you clear this website’s data in your browser.</p>
-        <p>If you sign in and open the dashboard, your browser also saves your name, your email address and what you write there. This is not sent to us yet. You can delete it in the dashboard under “Settings”, or by clearing this website’s data.</p>
+        <p>If you sign in and open the dashboard, your browser also saves your name, your email address, how you arranged the dashboard and what you write there. This is not sent to us yet. You can delete what you wrote in the dashboard under “Settings”, or everything by clearing this website’s data.</p>
+        <p>Text you typed in the dashboard but did not save is kept too, so that closing the page does not lose it. When you sign out, we ask whether to keep or remove it. Kept text is removed when this website is opened after {DRAFT_DAYS} days.</p>
       </>
     ),
   },
