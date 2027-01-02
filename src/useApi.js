@@ -4,9 +4,11 @@ import { useSession } from './session.jsx'
 // Results are kept until the page is reloaded, so Back shows them at once
 // and returns to the same place. They are still refreshed each time.
 const cache = new Map()
+const timeLimit = 10000
 
 // const { data, code, loading, retry } = useApi('/api/news')
 // code is the HTTP error code, or 'offline' when there is no connection.
+// It is 504 when there is no answer within the time limit.
 export function useApi(url) {
   // Undefined until Clerk has loaded. Public data must not wait for that: Clerk can be slow, blocked or down.
   const { getToken, isSignedIn } = useSession()
@@ -39,7 +41,13 @@ export function useApi(url) {
       // A successful answer that cannot be read is a server problem.
       setState(body ? { url, data: body } : { url, code: response.ok ? 502 : response.status })
     }
-    load()
+    // Stops everything load() waits for: the session, the answer and its body.
+    const timer = setTimeout(() => {
+      if (controller.signal.aborted) return
+      controller.abort()
+      if (!cache.has(url)) setState({ url, code: 504 })
+    }, timeLimit)
+    load().finally(() => clearTimeout(timer))
     return () => controller.abort()
   }, [url, signedIn, attempt, getToken])
 
